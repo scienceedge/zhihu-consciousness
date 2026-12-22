@@ -1,0 +1,437 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+量子颜色分类器 / Quantum Color Classifier
+
+这是一个不依赖第三方量子框架的三量子比特状态向量模拟器。
+This is a dependency-free three-qubit state-vector simulator.
+
+它不是真实量子硬件结果；所有振幅、门操作、纠缠、保真度和测量概率都在 CPU 上按复数向量计算。
+It does not use real quantum hardware; amplitudes, gates, entanglement, fidelity and probabilities are computed classically.
+"""
+
+from __future__ import annotations
+
+import argparse
+import colorsys
+import json
+import math
+import sys
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Sequence, Tuple
+
+RGB = Tuple[int, int, int]
+State = List[complex]
+
+QUBIT_COUNT = 3
+DIM = 1 << QUBIT_COUNT
+
+# 判定参数。它们是工程阈值，不是量子力学常数。
+# Decision thresholds. They are engineering settings, not constants from quantum mechanics.
+KNOWN_CONFIDENCE_THRESHOLD = 0.55
+SMALL_MARGIN = 0.08
+TINY_MARGIN = 0.04
+HIGH_ENTROPY = 0.86
+QUANTUM_TEMPERATURE = 24.0
+CLASSICAL_BANDWIDTH = 0.11
+
+
+@dataclass(frozen=True)
+class ColorPrototype:
+    zh: str
+    en: str
+    rgb: RGB
+
+
+PROTOTYPES: List[ColorPrototype] = [
+    ColorPrototype("红色", "red", (214, 39, 40)),
+    ColorPrototype("橙色", "orange", (245, 130, 32)),
+    ColorPrototype("黄色", "yellow", (240, 214, 48)),
+    ColorPrototype("绿色", "green", (44, 160, 44)),
+    ColorPrototype("青色", "cyan", (38, 190, 205)),
+    ColorPrototype("蓝色", "blue", (38, 88, 210)),
+    ColorPrototype("紫色", "purple", (132, 70, 196)),
+    ColorPrototype("粉色", "pink", (238, 132, 178)),
+    ColorPrototype("黑色", "black", (24, 24, 28)),
+    ColorPrototype("白色", "white", (238, 238, 232)),
+    ColorPrototype("灰色", "gray", (128, 128, 132)),
+]
+
+
+def ry_matrix(theta: float) -> Tuple[Tuple[complex, complex], Tuple[complex, complex]]:
+    """Ry 旋转门。/ Ry rotation gate."""
+    c = math.cos(theta / 2.0)
+    s = math.sin(theta / 2.0)
+    return ((c + 0j, -s + 0j), (s + 0j, c + 0j))
+
+
+def rz_matrix(phi: float) -> Tuple[Tuple[complex, complex], Tuple[complex, complex]]:
+    """Rz 相位门。/ Rz phase gate."""
+    return (
+        (math.cos(phi / 2.0) - 1j * math.sin(phi / 2.0), 0j),
+        (0j, math.cos(phi / 2.0) + 1j * math.sin(phi / 2.0)),
+    )
+
+
+def apply_single_qubit_gate(state: State, qubit: int, matrix: Sequence[Sequence[complex]]) -> State:
+    """把 2x2 门作用到指定量子位；q0 是最高位。/ Apply a 2x2 gate to one qubit."""
+    if qubit not in (0, 1, 2):
+        raise ValueError("qubit must be 0, 1, or 2")
+
+    bit = QUBIT_COUNT - 1 - qubit
+    mask = 1 << bit
+    result: State = [0j] * DIM
+
+    for i in range(DIM):
+        if i & mask:
+            continue
+        j = i | mask
+        a = state[i]
+        b = state[j]
+        result[i] = matrix[0][0] * a + matrix[0][1] * b
+        result[j] = matrix[1][0] * a + matrix[1][1] * b
+
+    return result
+
+
+def apply_cnot(state: State, control: int, target: int) -> State:
+    """CNOT：控制位为 1 时翻转目标位。/ CNOT flips the target when the control is 1."""
+    control_bit = QUBIT_COUNT - 1 - control
+    target_bit = QUBIT_COUNT - 1 - target
+    control_mask = 1 << control_bit
+    target_mask = 1 << target_bit
+    result = state.copy()
+
+    for i in range(DIM):
+        if i & target_mask:
+            continue
+        if (i & control_mask) == 0:
+            continue
+        j = i | target_mask
+        result[i], result[j] = result[j], result[i]
+
+    return result
+
+
+def normalize_rgb(rgb: RGB) -> Tuple[float, float, float]:
+    values = []
+    for value in rgb:
+        if not 0 <= int(value) <= 255:
+            raise ValueError("RGB channels must be between 0 and 255")
+        values.append(int(value) / 255.0)
+    return tuple(values)  # type: ignore[return-value]
+
+
+def encode_color(rgb: RGB) -> Tuple[State, State, List[float]]:
+    """
+    真实编码过程：
+    1. RGB 归一化到 0..1；
+    2. 每个通道映射成 Ry 角度 pi*x；
+    3. Rz 加入通道相位；
+    4. CNOT 环产生三比特关联。
+
+    The pre-entanglement state is also returned so the rotation encoding can be read back.
+    """
+    channels = normalize_rgb(rgb)
+    angles = [math.pi * x for x in channels]
+
+    encoded: State = [1 + 0j] + [0j] * (DIM - 1)
+    for qubit, theta in enumerate(angles):
+        encoded = apply_single_qubit_gate(encoded, qubit, ry_matrix(theta))
+        encoded = apply_single_qubit_gate(encoded, qubit, rz_matrix(theta * 0.5))
+
+    entangled = encoded.copy()
+    for control, target in ((0, 1), (1, 2), (2, 0)):
+        entangled = apply_cnot(entangled, control, target)
+
+    return entangled, encoded, angles
+
+
+def qubit_one_probabilities(state: State) -> List[float]:
+    """计算每个量子位测得 1 的边缘概率。/ Marginal P(1) for each qubit."""
+    probabilities = []
+    for qubit in range(QUBIT_COUNT):
+        bit = QUBIT_COUNT - 1 - qubit
+        mask = 1 << bit
+        probability = sum(abs(amplitude) ** 2 for index, amplitude in enumerate(state) if index & mask)
+        probabilities.append(min(1.0, max(0.0, probability)))
+    return probabilities
+
+
+def decode_rotation_rgb(pre_entanglement_state: State) -> RGB:
+    """
+    Ry 编码的逆映射：P(1)=sin²(theta/2)，theta=pi*x。
+    Inverse map of the Ry angle encoder. Rz does not change computational-basis probabilities.
+    """
+    decoded = []
+    for p1 in qubit_one_probabilities(pre_entanglement_state):
+        x = (2.0 / math.pi) * math.asin(math.sqrt(p1))
+        decoded.append(int(round(x * 255.0)))
+    return tuple(decoded)  # type: ignore[return-value]
+
+
+def state_fidelity(left: State, right: State) -> float:
+    """纯态保真度 |<psi|phi>|²。/ Pure-state fidelity."""
+    overlap = sum(a.conjugate() * b for a, b in zip(left, right))
+    return min(1.0, max(0.0, abs(overlap) ** 2))
+
+
+def weighted_rgb_distance(left: RGB, right: RGB) -> float:
+    """人眼通道权重下的归一化 RGB 距离。/ Weighted perceptual RGB distance in 0..1."""
+    r1, g1, b1 = left
+    r2, g2, b2 = right
+    dr = (r1 - r2) / 255.0
+    dg = (g1 - g2) / 255.0
+    db = (b1 - b2) / 255.0
+    return math.sqrt(0.30 * dr * dr + 0.59 * dg * dg + 0.11 * db * db)
+
+
+def softmax(values: Sequence[float], temperature: float = 1.0) -> List[float]:
+    if not values:
+        return []
+    scaled = [v * temperature for v in values]
+    peak = max(scaled)
+    exps = [math.exp(v - peak) for v in scaled]
+    total = sum(exps)
+    return [v / total for v in exps]
+
+
+def entropy_normalized(probabilities: Sequence[float]) -> float:
+    entropy = 0.0
+    for p in probabilities:
+        if p > 1e-12:
+            entropy -= p * math.log(p)
+    return entropy / math.log(len(probabilities))
+
+
+def build_prototype_states() -> Dict[str, State]:
+    states = {}
+    for prototype in PROTOTYPES:
+        state, _, _ = encode_color(prototype.rgb)
+        states[prototype.zh] = state
+    return states
+
+
+PROTOTYPE_STATES = build_prototype_states()
+
+
+def rank_candidates(rgb: RGB) -> Dict[str, object]:
+    quantum_state, pre_entangled, _ = encode_color(rgb)
+    decoded_rgb = decode_rotation_rgb(pre_entangled)
+    roundtrip_mae = sum(abs(a - b) for a, b in zip(rgb, decoded_rgb)) / 3.0
+
+    quantum_kernel = []
+    classical_distances = []
+    for prototype in PROTOTYPES:
+        prototype_state = PROTOTYPE_STATES[prototype.zh]
+        quantum_kernel.append(state_fidelity(quantum_state, prototype_state))
+        classical_distances.append(weighted_rgb_distance(rgb, prototype.rgb))
+
+    quantum_probabilities = softmax(quantum_kernel, QUANTUM_TEMPERATURE)
+    classical_logits = [-d / CLASSICAL_BANDWIDTH for d in classical_distances]
+    classical_probabilities = softmax(classical_logits, 1.0)
+
+    fused = [
+        0.65 * q + 0.35 * c
+        for q, c in zip(quantum_probabilities, classical_probabilities)
+    ]
+
+    order = sorted(range(len(PROTOTYPES)), key=lambda i: fused[i], reverse=True)
+    top_index = order[0]
+    second_index = order[1]
+
+    quantum_top = max(range(len(PROTOTYPES)), key=lambda i: quantum_probabilities[i])
+    classical_top = min(range(len(PROTOTYPES)), key=lambda i: classical_distances[i])
+
+    candidates = []
+    for index in order[:5]:
+        p = PROTOTYPES[index]
+        candidates.append({
+            "label_zh": p.zh,
+            "label_en": p.en,
+            "confidence_percent": round(fused[index] * 100.0, 2),
+            "quantum_percent": round(quantum_probabilities[index] * 100.0, 2),
+            "classical_percent": round(classical_probabilities[index] * 100.0, 2),
+            "rgb_distance": round(classical_distances[index], 4),
+            "quantum_fidelity": round(quantum_kernel[index], 6),
+        })
+
+    top_confidence = fused[top_index]
+    margin = fused[top_index] - fused[second_index]
+    normalized_entropy = entropy_normalized(fused)
+    bidirectional_agreement = quantum_top == classical_top
+    codec_ok = roundtrip_mae < 0.01
+
+    adjusted_confidence = top_confidence
+    if not bidirectional_agreement:
+        adjusted_confidence *= 0.72
+    if margin < SMALL_MARGIN:
+        adjusted_confidence *= 0.85
+
+    unknown = (
+        adjusted_confidence < KNOWN_CONFIDENCE_THRESHOLD
+        or margin < TINY_MARGIN
+        or (normalized_entropy > HIGH_ENTROPY and adjusted_confidence < 0.65)
+    )
+
+    gap_penalty = max(0.0, (KNOWN_CONFIDENCE_THRESHOLD - adjusted_confidence) / KNOWN_CONFIDENCE_THRESHOLD)
+    unknown_percent = 100.0 * min(
+        0.99,
+        0.45 * normalized_entropy
+        + 0.35 * gap_penalty
+        + 0.20 * (0.0 if bidirectional_agreement else 1.0),
+    )
+
+    top = PROTOTYPES[top_index]
+    return {
+        "input_rgb": list(rgb),
+        "decoded_rgb": list(decoded_rgb),
+        "roundtrip_mae_0_255": round(roundtrip_mae, 6),
+        "codec_check": "pass" if codec_ok else "fail",
+        "quantum_label_zh": PROTOTYPES[quantum_top].zh,
+        "quantum_label_en": PROTOTYPES[quantum_top].en,
+        "classical_label_zh": PROTOTYPES[classical_top].zh,
+        "classical_label_en": PROTOTYPES[classical_top].en,
+        "bidirectional_check": "pass" if bidirectional_agreement and codec_ok else "review",
+        "bidirectional_agreement": bidirectional_agreement,
+        "normalized_entropy": round(normalized_entropy, 6),
+        "margin_percent": round(margin * 100.0, 2),
+        "top_confidence_percent": round(adjusted_confidence * 100.0, 2),
+        "unknown_percent": round(unknown_percent, 2),
+        "is_unknown": unknown,
+        "label_zh": "未知颜色" if unknown else top.zh,
+        "label_en": "unknown" if unknown else top.en,
+        "nearest_known_zh": top.zh,
+        "nearest_known_en": top.en,
+        "candidates": candidates,
+        "note": "unknown_percent is a heuristic rejection score, not a calibrated statistical probability.",
+        "note_zh": "未知百分数是拒识启发式分数，不是经过数据集校准的真实概率。",
+    }
+
+
+def average_image_color(path: str) -> Tuple[RGB, Optional[RGB]]:
+    """读取图片平均色和量化后的主色；需要 Pillow。/ Average and dominant image color; Pillow is optional."""
+    try:
+        from PIL import Image
+    except ImportError as exc:
+        raise RuntimeError("鉴别图片需要 Pillow，请先运行：pip install pillow") from exc
+
+    with Image.open(path) as image:
+        rgb_image = image.convert("RGB")
+        small = rgb_image.resize((32, 32))
+        pixels = list(small.getdata())
+        average = tuple(round(sum(channel[i] for channel in pixels) / len(pixels)) for i in range(3))
+
+        quantized = rgb_image.resize((96, 96)).quantize(colors=5, method=Image.Quantize.MEDIANCUT)
+        palette = quantized.getpalette() or []
+        color_counts = quantized.getcolors(maxcolors=100000) or []
+        if not color_counts or not palette:
+            return average, None
+
+        _, palette_index = max(color_counts, key=lambda item: item[0])
+        dominant = tuple(palette[palette_index * 3:palette_index * 3 + 3])
+        return average, dominant  # type: ignore[return-value]
+
+
+def parse_hex(value: str) -> RGB:
+    text = value.strip().lstrip("#")
+    if len(text) == 3:
+        text = "".join(ch * 2 for ch in text)
+    if len(text) != 6:
+        raise ValueError("HEX color must be like #RRGGBB")
+    return tuple(int(text[i:i + 2], 16) for i in (0, 2, 4))  # type: ignore[return-value]
+
+
+def parse_rgb(value: str) -> RGB:
+    parts = value.replace("，", ",").split(",")
+    if len(parts) != 3:
+        raise ValueError("RGB must be like 255,0,0")
+    return tuple(int(p.strip()) for p in parts)  # type: ignore[return-value]
+
+
+def format_human(result: Dict[str, object]) -> str:
+    lines = [
+        f"输入 RGB：{result['input_rgb']}",
+        f"最终判定：{result['label_zh']} / {result['label_en']}",
+        f"最高支持度：{result['top_confidence_percent']}%",
+        f"未知/拒识分数：{result['unknown_percent']}%",
+        f"量子路径：{result['quantum_label_zh']}；经典路径：{result['classical_label_zh']}",
+        f"双向校验：{result['bidirectional_check']}；编码回读误差：{result['roundtrip_mae_0_255']}",
+        "候选：",
+    ]
+    for item in result["candidates"][:3]:  # type: ignore[index]
+        lines.append(
+            f"  - {item['label_zh']} {item['label_en']}: "
+            f"融合 {item['confidence_percent']}% "
+            f"(量子 {item['quantum_percent']}%, 经典 {item['classical_percent']}%)"
+        )
+    return "\n".join(lines)
+
+
+def run_self_test() -> None:
+    state, _, _ = encode_color((12, 200, 90))
+    norm = sum(abs(a) ** 2 for a in state)
+    if abs(norm - 1.0) > 1e-9:
+        raise AssertionError(f"state not normalized: {norm}")
+
+    red = rank_candidates((225, 28, 32))
+    if red["quantum_label_zh"] != "红色" or red["classical_label_zh"] != "红色":
+        raise AssertionError(f"red classification failed: {red}")
+    if red["codec_check"] != "pass":
+        raise AssertionError("rotation codec failed")
+
+    print(json.dumps({
+        "self_test": "pass",
+        "state_norm": norm,
+        "red_result": {
+            "label": red["label_zh"],
+            "confidence": red["top_confidence_percent"],
+            "bidirectional": red["bidirectional_check"],
+        },
+    }, ensure_ascii=False, indent=2))
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Three-qubit state-vector color classifier")
+    parser.add_argument("--hex", help="十六进制颜色，例如 #D62728")
+    parser.add_argument("--rgb", help="RGB 颜色，例如 214,39,40")
+    parser.add_argument("--image", help="图片路径；将识别量化主色")
+    parser.add_argument("--json", action="store_true", help="输出 JSON")
+    parser.add_argument("--self-test", action="store_true", help="运行内置数值自测")
+    args = parser.parse_args(argv)
+
+    if args.self_test:
+        run_self_test()
+        return 0
+
+    rgb: Optional[RGB] = None
+    image_info: Dict[str, object] = {}
+
+    if args.hex:
+        rgb = parse_hex(args.hex)
+    elif args.rgb:
+        rgb = parse_rgb(args.rgb)
+    elif args.image:
+        average, dominant = average_image_color(args.image)
+        image_info = {"average_rgb": list(average)}
+        if dominant is not None:
+            rgb = dominant
+            image_info["dominant_rgb"] = list(dominant)
+        else:
+            rgb = average
+    else:
+        parser.print_help()
+        return 2
+
+    result = rank_candidates(rgb)
+    result["image"] = image_info
+
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(format_human(result))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
