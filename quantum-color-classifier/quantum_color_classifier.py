@@ -32,8 +32,8 @@ KNOWN_CONFIDENCE_THRESHOLD = 0.55
 SMALL_MARGIN = 0.08
 TINY_MARGIN = 0.04
 HIGH_ENTROPY = 0.86
-QUANTUM_TEMPERATURE = 24.0
-CLASSICAL_BANDWIDTH = 0.11
+QUANTUM_TEMPERATURE = 120.0
+CLASSICAL_BANDWIDTH = 0.05
 
 
 @dataclass(frozen=True)
@@ -55,6 +55,35 @@ PROTOTYPES: List[ColorPrototype] = [
     ColorPrototype("黑色", "black", (24, 24, 28)),
     ColorPrototype("白色", "white", (238, 238, 232)),
     ColorPrototype("灰色", "gray", (128, 128, 132)),
+    ColorPrototype("深红色", "dark red", (139, 22, 34)),
+    ColorPrototype("酒红色", "wine red", (114, 24, 48)),
+    ColorPrototype("砖红色", "brick red", (178, 74, 58)),
+    ColorPrototype("珊瑚橙", "coral", (255, 127, 80)),
+    ColorPrototype("橙红色", "orange red", (255, 83, 0)),
+    ColorPrototype("琥珀色", "amber", (255, 179, 0)),
+    ColorPrototype("金色", "gold", (214, 175, 55)),
+    ColorPrototype("米色", "beige", (228, 216, 189)),
+    ColorPrototype("棕色", "brown", (150, 91, 44)),
+    ColorPrototype("咖啡色", "coffee brown", (91, 58, 41)),
+    ColorPrototype("卡其色", "khaki", (195, 176, 120)),
+    ColorPrototype("橄榄绿", "olive green", (107, 142, 35)),
+    ColorPrototype("青柠绿", "lime green", (158, 204, 34)),
+    ColorPrototype("墨绿色", "dark green", (0, 105, 74)),
+    ColorPrototype("青绿色", "teal", (0, 139, 139)),
+    ColorPrototype("天蓝色", "sky blue", (86, 180, 233)),
+    ColorPrototype("浅蓝色", "light blue", (173, 216, 230)),
+    ColorPrototype("藏青色", "navy blue", (24, 42, 84)),
+    ColorPrototype("靛蓝色", "indigo", (63, 81, 181)),
+    ColorPrototype("蓝紫色", "violet", (106, 90, 205)),
+    ColorPrototype("深紫色", "dark purple", (78, 32, 120)),
+    ColorPrototype("洋红色", "magenta", (214, 51, 132)),
+    ColorPrototype("玫瑰红", "rose red", (224, 80, 120)),
+    ColorPrototype("桃粉色", "peach pink", (255, 153, 187)),
+    ColorPrototype("浅粉色", "light pink", (255, 205, 220)),
+    ColorPrototype("银色", "silver", (192, 192, 192)),
+    ColorPrototype("炭灰色", "charcoal", (54, 54, 60)),
+    ColorPrototype("象牙白", "ivory", (245, 240, 225)),
+    ColorPrototype("薄荷绿", "mint green", (120, 220, 180)),
 ]
 
 
@@ -312,15 +341,14 @@ def rank_candidates(rgb: RGB) -> Dict[str, object]:
 def average_image_color(path: str) -> Tuple[RGB, Optional[RGB]]:
     """读取图片平均色和量化后的主色；需要 Pillow。/ Average and dominant image color; Pillow is optional."""
     try:
-        from PIL import Image
+        from PIL import Image, ImageStat
     except ImportError as exc:
         raise RuntimeError("鉴别图片需要 Pillow，请先运行：pip install pillow") from exc
 
     with Image.open(path) as image:
         rgb_image = image.convert("RGB")
         small = rgb_image.resize((32, 32))
-        pixels = list(small.getdata())
-        average = tuple(round(sum(channel[i] for channel in pixels) / len(pixels)) for i in range(3))
+        average = tuple(round(value) for value in ImageStat.Stat(small).mean)
 
         quantized = rgb_image.resize((96, 96)).quantize(colors=5, method=Image.Quantize.MEDIANCUT)
         palette = quantized.getpalette() or []
@@ -350,15 +378,21 @@ def parse_rgb(value: str) -> RGB:
 
 
 def format_human(result: Dict[str, object]) -> str:
-    lines = [
-        f"输入 RGB：{result['input_rgb']}",
+    lines = [f"输入 RGB：{result['input_rgb']}"]
+    image_info = result.get("image")
+    if isinstance(image_info, dict):
+        if "average_rgb" in image_info:
+            lines.append(f"图片平均色：{image_info['average_rgb']}")
+        if "dominant_rgb" in image_info:
+            lines.append(f"量化主色：{image_info['dominant_rgb']}")
+    lines.extend([
         f"最终判定：{result['label_zh']} / {result['label_en']}",
         f"最高支持度：{result['top_confidence_percent']}%",
         f"未知/拒识分数：{result['unknown_percent']}%",
         f"量子路径：{result['quantum_label_zh']}；经典路径：{result['classical_label_zh']}",
         f"双向校验：{result['bidirectional_check']}；编码回读误差：{result['roundtrip_mae_0_255']}",
         "候选：",
-    ]
+    ])
     for item in result["candidates"][:3]:  # type: ignore[index]
         lines.append(
             f"  - {item['label_zh']} {item['label_en']}: "
@@ -369,25 +403,38 @@ def format_human(result: Dict[str, object]) -> str:
 
 
 def run_self_test() -> None:
+    if len(PROTOTYPES) != 40:
+        raise AssertionError(f"expected 40 prototypes, got {len(PROTOTYPES)}")
+
     state, _, _ = encode_color((12, 200, 90))
     norm = sum(abs(a) ** 2 for a in state)
     if abs(norm - 1.0) > 1e-9:
         raise AssertionError(f"state not normalized: {norm}")
 
-    red = rank_candidates((225, 28, 32))
-    if red["quantum_label_zh"] != "红色" or red["classical_label_zh"] != "红色":
-        raise AssertionError(f"red classification failed: {red}")
-    if red["codec_check"] != "pass":
-        raise AssertionError("rotation codec failed")
+    samples = [
+        ((225, 28, 32), "红色"),
+        ((214, 175, 55), "金色"),
+        ((24, 42, 84), "藏青色"),
+        ((0, 139, 139), "青绿色"),
+    ]
+    sample_results = {}
+    for rgb, expected in samples:
+        result = rank_candidates(rgb)
+        if result["quantum_label_zh"] != expected or result["classical_label_zh"] != expected:
+            raise AssertionError(f"{expected} classification failed: {result}")
+        if result["codec_check"] != "pass":
+            raise AssertionError("rotation codec failed")
+        sample_results[expected] = {
+            "label": result["label_zh"],
+            "confidence": result["top_confidence_percent"],
+            "bidirectional": result["bidirectional_check"],
+        }
 
     print(json.dumps({
         "self_test": "pass",
+        "prototypes": len(PROTOTYPES),
         "state_norm": norm,
-        "red_result": {
-            "label": red["label_zh"],
-            "confidence": red["top_confidence_percent"],
-            "bidirectional": red["bidirectional_check"],
-        },
+        "samples": sample_results,
     }, ensure_ascii=False, indent=2))
 
 
