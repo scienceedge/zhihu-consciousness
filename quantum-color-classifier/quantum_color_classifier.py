@@ -25,6 +25,8 @@ State = List[complex]
 
 QUBIT_COUNT = 3
 DIM = 1 << QUBIT_COUNT
+RGB_CHANNEL_LEVELS = 256
+MEASURABLE_RGB_COLORS = RGB_CHANNEL_LEVELS ** 3
 
 # 判定参数。它们是工程阈值，不是量子力学常数。
 # Decision thresholds. They are engineering settings, not constants from quantum mechanics.
@@ -34,6 +36,12 @@ TINY_MARGIN = 0.04
 HIGH_ENTROPY = 0.86
 QUANTUM_TEMPERATURE = 120.0
 CLASSICAL_BANDWIDTH = 0.05
+RGB_CHANNEL_BITS = 8
+RGB_CHANNEL_LEVELS = 1 << RGB_CHANNEL_BITS
+RGB_CHANNEL_MAX = RGB_CHANNEL_LEVELS - 1
+MEASURABLE_RGB_COLORS = RGB_CHANNEL_LEVELS ** 3
+SUPPORTED_CHANNEL_BITS = (8, 16)
+COLOR_SPACE_TOTALS = {bits: (1 << bits) ** 3 for bits in SUPPORTED_CHANNEL_BITS}
 
 
 @dataclass(frozen=True)
@@ -142,16 +150,22 @@ def apply_cnot(state: State, control: int, target: int) -> State:
     return result
 
 
-def normalize_rgb(rgb: RGB) -> Tuple[float, float, float]:
+def channel_max_for_bits(channel_bits: int) -> int:
+    if channel_bits not in SUPPORTED_CHANNEL_BITS:
+        raise ValueError("channel_bits must be 8 or 16")
+    return (1 << channel_bits) - 1
+
+
+def normalize_rgb(rgb: RGB, channel_max: int = RGB_CHANNEL_MAX) -> Tuple[float, float, float]:
     values = []
     for value in rgb:
-        if not 0 <= int(value) <= 255:
-            raise ValueError("RGB channels must be between 0 and 255")
-        values.append(int(value) / 255.0)
+        if not 0 <= int(value) <= channel_max:
+            raise ValueError(f"RGB channels must be between 0 and {channel_max}")
+        values.append(int(value) / float(channel_max))
     return tuple(values)  # type: ignore[return-value]
 
 
-def encode_color(rgb: RGB) -> Tuple[State, State, List[float]]:
+def encode_color(rgb: RGB, channel_max: int = RGB_CHANNEL_MAX) -> Tuple[State, State, List[float]]:
     """
     真实编码过程：
     1. RGB 归一化到 0..1；
@@ -161,7 +175,7 @@ def encode_color(rgb: RGB) -> Tuple[State, State, List[float]]:
 
     The pre-entanglement state is also returned so the rotation encoding can be read back.
     """
-    channels = normalize_rgb(rgb)
+    channels = normalize_rgb(rgb, channel_max)
     angles = [math.pi * x for x in channels]
 
     encoded: State = [1 + 0j] + [0j] * (DIM - 1)
@@ -187,15 +201,15 @@ def qubit_one_probabilities(state: State) -> List[float]:
     return probabilities
 
 
-def decode_rotation_rgb(pre_entanglement_state: State) -> RGB:
+def decode_rotation_rgb(pre_entanglement_state: State, channel_max: int = RGB_CHANNEL_MAX) -> RGB:
     """
     Ry 编码的逆映射：P(1)=sin²(theta/2)，theta=pi*x。
     Inverse map of the Ry angle encoder. Rz does not change computational-basis probabilities.
     """
     decoded = []
     for p1 in qubit_one_probabilities(pre_entanglement_state):
-        x = (2.0 / math.pi) * math.asin(math.sqrt(p1))
-        decoded.append(int(round(x * 255.0)))
+        x = (2.0 / math.pi) * math.asin(math.sqrt(max(0.0, min(1.0, p1))))
+        decoded.append(int(round(x * channel_max)))
     return tuple(decoded)  # type: ignore[return-value]
 
 
@@ -205,13 +219,18 @@ def state_fidelity(left: State, right: State) -> float:
     return min(1.0, max(0.0, abs(overlap) ** 2))
 
 
-def weighted_rgb_distance(left: RGB, right: RGB) -> float:
+def weighted_rgb_distance(
+    left: RGB,
+    right: RGB,
+    left_max: int = RGB_CHANNEL_MAX,
+    right_max: int = RGB_CHANNEL_MAX,
+) -> float:
     """人眼通道权重下的归一化 RGB 距离。/ Weighted perceptual RGB distance in 0..1."""
     r1, g1, b1 = left
     r2, g2, b2 = right
-    dr = (r1 - r2) / 255.0
-    dg = (g1 - g2) / 255.0
-    db = (b1 - b2) / 255.0
+    dr = r1 / left_max - r2 / right_max
+    dg = g1 / left_max - g2 / right_max
+    db = b1 / left_max - b2 / right_max
     return math.sqrt(0.30 * dr * dr + 0.59 * dg * dg + 0.11 * db * db)
 
 
@@ -244,17 +263,23 @@ def build_prototype_states() -> Dict[str, State]:
 PROTOTYPE_STATES = build_prototype_states()
 
 
-def rank_candidates(rgb: RGB) -> Dict[str, object]:
-    quantum_state, pre_entangled, _ = encode_color(rgb)
-    decoded_rgb = decode_rotation_rgb(pre_entangled)
-    roundtrip_mae = sum(abs(a - b) for a, b in zip(rgb, decoded_rgb)) / 3.0
+def rank_candidates(rgb: RGB, channel_bits: int = RGB_CHANNEL_BITS) -> Dict[str, object]:
+    channel_max = channel_max_for_bits(channel_bits)
+    quantum_state, pre_entangled, _ = encode_color(rgb, channel_max)
+    decoded_rgb = decode_rotation_rgb(pre_entangled, channel_max)
+    channel_errors = [abs(a - b) / channel_max for a, b in zip(rgb, decoded_rgb)]
+    roundtrip_mae_normalized = sum(channel_errors) / 3.0
+    roundtrip_mae_channel_units = sum(abs(a - b) for a, b in zip(rgb, decoded_rgb)) / 3.0
+    roundtrip_mae_8bit_equivalent = roundtrip_mae_normalized * RGB_CHANNEL_MAX
 
     quantum_kernel = []
     classical_distances = []
     for prototype in PROTOTYPES:
         prototype_state = PROTOTYPE_STATES[prototype.zh]
         quantum_kernel.append(state_fidelity(quantum_state, prototype_state))
-        classical_distances.append(weighted_rgb_distance(rgb, prototype.rgb))
+        classical_distances.append(
+            weighted_rgb_distance(rgb, prototype.rgb, channel_max, RGB_CHANNEL_MAX)
+        )
 
     quantum_probabilities = softmax(quantum_kernel, QUANTUM_TEMPERATURE)
     classical_logits = [-d / CLASSICAL_BANDWIDTH for d in classical_distances]
@@ -289,7 +314,7 @@ def rank_candidates(rgb: RGB) -> Dict[str, object]:
     margin = fused[top_index] - fused[second_index]
     normalized_entropy = entropy_normalized(fused)
     bidirectional_agreement = quantum_top == classical_top
-    codec_ok = roundtrip_mae < 0.01
+    codec_ok = roundtrip_mae_normalized < 1e-6
 
     adjusted_confidence = top_confidence
     if not bidirectional_agreement:
@@ -315,7 +340,12 @@ def rank_candidates(rgb: RGB) -> Dict[str, object]:
     return {
         "input_rgb": list(rgb),
         "decoded_rgb": list(decoded_rgb),
-        "roundtrip_mae_0_255": round(roundtrip_mae, 6),
+        "rgb_channel_bits": channel_bits,
+        "rgb_channel_max": channel_max,
+        "measurable_rgb_colors": COLOR_SPACE_TOTALS[channel_bits],
+        "roundtrip_mae_normalized": round(roundtrip_mae_normalized, 12),
+        "roundtrip_mae_channel_units": round(roundtrip_mae_channel_units, 6),
+        "roundtrip_mae_0_255": round(roundtrip_mae_8bit_equivalent, 6),
         "codec_check": "pass" if codec_ok else "fail",
         "quantum_label_zh": PROTOTYPES[quantum_top].zh,
         "quantum_label_en": PROTOTYPES[quantum_top].en,
@@ -361,24 +391,55 @@ def average_image_color(path: str) -> Tuple[RGB, Optional[RGB]]:
         return average, dominant  # type: ignore[return-value]
 
 
-def parse_hex(value: str) -> RGB:
+def parse_hex(value: str, requested_bits: str = "auto") -> Tuple[RGB, int]:
     text = value.strip().lstrip("#")
     if len(text) == 3:
         text = "".join(ch * 2 for ch in text)
-    if len(text) != 6:
-        raise ValueError("HEX color must be like #RRGGBB")
-    return tuple(int(text[i:i + 2], 16) for i in (0, 2, 4))  # type: ignore[return-value]
+
+    if len(text) == 6:
+        channel_bits = 8
+        channels = tuple(int(text[i:i + 2], 16) for i in (0, 2, 4))
+    elif len(text) == 12:
+        channel_bits = 16
+        channels = tuple(int(text[i:i + 4], 16) for i in (0, 4, 8))
+    else:
+        raise ValueError("HEX color must be #RRGGBB for 8-bit or #RRRRGGGGBBBB for 16-bit")
+
+    if requested_bits != "auto" and int(requested_bits) != channel_bits:
+        raise ValueError(f"HEX input is {channel_bits}-bit, but --bits requested {requested_bits}")
+    return channels, channel_bits  # type: ignore[return-value]
 
 
-def parse_rgb(value: str) -> RGB:
+def parse_rgb(value: str, requested_bits: str = "auto") -> Tuple[RGB, int]:
     parts = value.replace("，", ",").split(",")
     if len(parts) != 3:
-        raise ValueError("RGB must be like 255,0,0")
-    return tuple(int(p.strip()) for p in parts)  # type: ignore[return-value]
+        raise ValueError("RGB must be like 255,0,0 or 65535,0,0")
+    channels = tuple(int(p.strip()) for p in parts)
+
+    if requested_bits == "auto":
+        channel_bits = 16 if any(v > RGB_CHANNEL_MAX for v in channels) else 8
+    else:
+        channel_bits = int(requested_bits)
+
+    channel_max = channel_max_for_bits(channel_bits)
+    for value_in_channel in channels:
+        if not 0 <= value_in_channel <= channel_max:
+            raise ValueError(f"{channel_bits}-bit RGB channels must be between 0 and {channel_max}")
+    return channels, channel_bits  # type: ignore[return-value]
+
+
+def format_hex(rgb: RGB, channel_bits: int) -> str:
+    width = channel_bits // 4
+    return "#" + "".join(f"{value:0{width}X}" for value in rgb)
 
 
 def format_human(result: Dict[str, object]) -> str:
-    lines = [f"输入 RGB：{result['input_rgb']}"]
+    channel_bits = int(result["rgb_channel_bits"])
+    input_rgb = tuple(result["input_rgb"])  # type: ignore[arg-type]
+    lines = [
+        f"输入 RGB：{input_rgb}（{format_hex(input_rgb, channel_bits)}）",
+        f"颜色位深：{channel_bits} 位/通道；可表示 RGB 总数：{result['measurable_rgb_colors']}",
+    ]
     image_info = result.get("image")
     if isinstance(image_info, dict):
         if "average_rgb" in image_info:
@@ -390,7 +451,7 @@ def format_human(result: Dict[str, object]) -> str:
         f"最高支持度：{result['top_confidence_percent']}%",
         f"未知/拒识分数：{result['unknown_percent']}%",
         f"量子路径：{result['quantum_label_zh']}；经典路径：{result['classical_label_zh']}",
-        f"双向校验：{result['bidirectional_check']}；编码回读误差：{result['roundtrip_mae_0_255']}",
+        f"双向校验：{result['bidirectional_check']}；归一化回读误差：{result['roundtrip_mae_normalized']}",
         "候选：",
     ])
     for item in result["candidates"][:3]:  # type: ignore[index]
@@ -405,6 +466,20 @@ def format_human(result: Dict[str, object]) -> str:
 def run_self_test() -> None:
     if len(PROTOTYPES) != 40:
         raise AssertionError(f"expected 40 prototypes, got {len(PROTOTYPES)}")
+    if COLOR_SPACE_TOTALS[8] != 16_777_216:
+        raise AssertionError("8-bit RGB color-space total changed unexpectedly")
+    if COLOR_SPACE_TOTALS[16] != 281_474_976_710_656:
+        raise AssertionError("16-bit RGB color-space total changed unexpectedly")
+
+    hex8, bits8 = parse_hex("#D6AF37")
+    if bits8 != 8 or hex8 != (214, 175, 55):
+        raise AssertionError("8-bit HEX parsing failed")
+    hex16, bits16 = parse_hex("#D6D6AFAF3737")
+    if bits16 != 16 or hex16 != (54998, 44975, 14135):
+        raise AssertionError("16-bit HEX parsing failed")
+    rgb16, rgb_bits16 = parse_rgb("54998,44975,14135")
+    if rgb_bits16 != 16 or rgb16 != hex16:
+        raise AssertionError("16-bit RGB parsing failed")
 
     state, _, _ = encode_color((12, 200, 90))
     norm = sum(abs(a) ** 2 for a in state)
@@ -430,9 +505,20 @@ def run_self_test() -> None:
             "bidirectional": result["bidirectional_check"],
         }
 
+    gold8 = (214, 175, 55)
+    gold16 = tuple((value << 8) | value for value in gold8)
+    result8 = rank_candidates(gold8, 8)
+    result16 = rank_candidates(gold16, 16)
+    if result16["label_zh"] != "金色" or result16["bidirectional_check"] != "pass":
+        raise AssertionError(f"16-bit gold classification failed: {result16}")
+    if abs(float(result8["top_confidence_percent"]) - float(result16["top_confidence_percent"])) > 1e-6:
+        raise AssertionError("8-bit and expanded 16-bit confidence should match")
+
     print(json.dumps({
         "self_test": "pass",
         "prototypes": len(PROTOTYPES),
+        "color_space_totals": COLOR_SPACE_TOTALS,
+        "decision_labels_including_unknown": len(PROTOTYPES) + 1,
         "state_norm": norm,
         "samples": sample_results,
     }, ensure_ascii=False, indent=2))
@@ -440,9 +526,10 @@ def run_self_test() -> None:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Three-qubit state-vector color classifier")
-    parser.add_argument("--hex", help="十六进制颜色，例如 #D62728")
-    parser.add_argument("--rgb", help="RGB 颜色，例如 214,39,40")
-    parser.add_argument("--image", help="图片路径；将识别量化主色")
+    parser.add_argument("--hex", help="8位 #RRGGBB 或16位 #RRRRGGGGBBBB 十六进制颜色")
+    parser.add_argument("--rgb", help="RGB 颜色，例如 214,39,40 或 54998,10023,10280")
+    parser.add_argument("--bits", choices=("auto", "8", "16"), default="auto", help="RGB 通道位深，默认自动识别")
+    parser.add_argument("--image", help="图片路径；普通图片按8位RGB处理并识别量化主色")
     parser.add_argument("--json", action="store_true", help="输出 JSON")
     parser.add_argument("--self-test", action="store_true", help="运行内置数值自测")
     args = parser.parse_args(argv)
@@ -452,15 +539,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
 
     rgb: Optional[RGB] = None
+    channel_bits = RGB_CHANNEL_BITS
     image_info: Dict[str, object] = {}
 
     if args.hex:
-        rgb = parse_hex(args.hex)
+        rgb, channel_bits = parse_hex(args.hex, args.bits)
     elif args.rgb:
-        rgb = parse_rgb(args.rgb)
+        rgb, channel_bits = parse_rgb(args.rgb, args.bits)
     elif args.image:
         average, dominant = average_image_color(args.image)
-        image_info = {"average_rgb": list(average)}
+        channel_bits = RGB_CHANNEL_BITS
+        image_info = {
+            "average_rgb": list(average),
+            "rgb_channel_bits": channel_bits,
+            "measurable_rgb_colors": COLOR_SPACE_TOTALS[channel_bits],
+        }
         if dominant is not None:
             rgb = dominant
             image_info["dominant_rgb"] = list(dominant)
@@ -470,8 +563,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         parser.print_help()
         return 2
 
-    result = rank_candidates(rgb)
+    result = rank_candidates(rgb, channel_bits)
     result["image"] = image_info
+    result["named_label_count"] = len(PROTOTYPES)
+    result["decision_label_count"] = len(PROTOTYPES) + 1
 
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
