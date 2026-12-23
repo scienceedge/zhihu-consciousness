@@ -61,8 +61,50 @@ Image mode converts an image to RGB and computes both its average color and quan
 命令行结果会直接显示平均色和量化主色，JSON 中也保留这两个字段。
 The command-line output shows both colors, and the JSON output keeps the same fields.
 
-一张压缩图片可能包含数万个精确 RGB 值；这和程序内置的命名颜色类别数不是同一个概念。
-A compressed image can contain tens of thousands of exact RGB values; this is different from the number of named categories built into the program.
+程序同时支持 8 位和 16 位整数 RGB 通道。
+The program supports both 8-bit and 16-bit integer RGB channels.
+
+8 位模式每通道有 256 级，可表示的 RGB 总数是 256³，也就是 16,777,216 种。
+In 8-bit mode, each channel has 256 levels, giving 256³, or 16,777,216, possible RGB values.
+
+16 位模式每通道有 65,536 级，可表示的 RGB 总数是 65,536³，也就是 281,474,976,710,656 种。
+In 16-bit mode, each channel has 65,536 levels, giving 65,536³, or 281,474,976,710,656, possible RGB values.
+
+当 RGB 输入中出现大于 255 的通道值，或 HEX 使用每通道四个十六进制字符时，程序会自动按 16 位解析。
+The program automatically uses 16-bit parsing when an RGB channel exceeds 255 or when HEX uses four hexadecimal characters per channel.
+
+也可以用 --bits 8 或 --bits 16 明确指定输入位深。
+The input depth can also be forced with --bits 8 or --bits 16.
+
+普通图片模式仍会通过 Pillow 转成 8 位 RGB，不能从现有的普通 JPG 或 PNG 中自动得到真正的 16 位颜色。
+Ordinary image mode still converts images to 8-bit RGB through Pillow and cannot automatically recover true 16-bit color from ordinary JPG or PNG files.
+
+16 位能力主要面向高位深数值、16 位 HEX，以及后续接入的高位深图像数据源。
+The 16-bit capability is mainly for high-depth numeric input, 16-bit HEX, and future high-depth image sources.
+
+置信度是类别支持率，不是可表示颜色总数；提高位深不会直接提高分类置信度。
+Confidence is category support, not the total number of representable colors; increasing bit depth does not directly increase classification confidence.
+
+把命名颜色从 11 类扩展到 40 类，增加的是输出标签，不会改变固定位深下的颜色空间总数。
+Expanding the named labels from 11 to 40 adds output categories but does not change the total color space at a fixed bit depth.
+
+40 是最终命名类别数；“未知颜色”是置信度不足时的拒识结果，不是第 41 个具体颜色。
+Forty is the number of named output categories; “unknown” is a rejection result for low confidence, not a forty-first concrete color.
+
+JSON 中的 measurable_rgb_colors 会按当前输入位深报告 16,777,216 或 281,474,976,710,656，named_label_count 固定报告 40。
+The JSON field measurable_rgb_colors reports 16,777,216 or 281,474,976,710,656 according to the input depth, while named_label_count always reports 40.
+
+本项目的核心不是环境光检测，也不是简单的 RGB 对波长映射。
+The core of this project is not ambient-light detection or a simple RGB-to-wavelength mapping.
+
+环境光指照明条件；波长、频率和光谱描述光的物理组成，RGB 是三通道颜色编码，未绑定 sRGB 等色彩空间时，同一组数值的显示效果会依赖设备，它不是波长单位。
+Ambient light refers to illumination; wavelength, frequency, and spectrum describe the physical composition of light, while RGB is a three-channel color encoding whose appearance depends on the device unless a color space such as sRGB is specified; it is not a wavelength unit.
+
+程序实际处理的是 RGB 数值到三量子比特状态向量的编码、量子态保真度比较、经典距离校验和旋转编码回读。
+The program actually performs RGB-to-three-qubit-state-vector encoding, quantum-state fidelity comparison, classical-distance verification, and rotation-codec readback.
+
+在离散位深与双精度浮点范围内，这套编码可以做到可复现的超精确回读；“超精确”仅指模拟器内的数值一致性，不指环境光测量精度，也不指真实量子硬件的测量精度。
+Within the discrete bit depth and double-precision floating-point range, this encoding provides reproducible ultra-precise readback; “ultra-precise” only means numerical consistency inside the simulator, not ambient-light measurement accuracy or real quantum-hardware measurement precision.
 
 图像识别需要可选依赖 Pillow；只识别十六进制或 RGB 时不需要第三方库。
 Image recognition requires the optional Pillow dependency; hexadecimal and RGB input need no third-party package.
@@ -75,6 +117,12 @@ Classify a hexadecimal color: python quantum_color_classifier.py --hex D62728
 
 识别 RGB 颜色：python quantum_color_classifier.py --rgb 214,39,40
 Classify an RGB color: python quantum_color_classifier.py --rgb 214,39,40
+
+识别 16 位 RGB 颜色：python quantum_color_classifier.py --rgb 54998,44975,14135 --bits 16
+Classify a 16-bit RGB color: python quantum_color_classifier.py --rgb 54998,44975,14135 --bits 16
+
+识别 16 位 HEX 颜色：python quantum_color_classifier.py --hex D6D6AFAF3737
+Classify a 16-bit HEX color: python quantum_color_classifier.py --hex D6D6AFAF3737
 
 识别图片主色：python quantum_color_classifier.py --image test.jpg
 Classify the dominant color of an image: python quantum_color_classifier.py --image test.jpg
