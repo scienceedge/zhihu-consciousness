@@ -58,6 +58,12 @@ It is not a calibrated probability from a large labeled dataset, and this docume
 图像模式会先把图片转成 RGB，再计算平均色和量化主色。
 Image mode converts an image to RGB and computes both its average color and quantized dominant color.
 
+命令行结果会直接显示平均色和量化主色，JSON 中也保留这两个字段。
+The command-line output shows both colors, and the JSON output keeps the same fields.
+
+一张压缩图片可能包含数万个精确 RGB 值；这和程序内置的命名颜色类别数不是同一个概念。
+A compressed image can contain tens of thousands of exact RGB values; this is different from the number of named categories built into the program.
+
 图像识别需要可选依赖 Pillow；只识别十六进制或 RGB 时不需要第三方库。
 Image recognition requires the optional Pillow dependency; hexadecimal and RGB input need no third-party package.
 
@@ -76,8 +82,8 @@ Classify the dominant color of an image: python quantum_color_classifier.py --im
 输出机器可读 JSON：在命令末尾加 --json
 Append --json for machine-readable JSON output.
 
-当前版本内置红、橙、黄、绿、青、蓝、紫、粉、黑、白、灰十一类原型。
-The current version includes eleven prototypes: red, orange, yellow, green, cyan, blue, purple, pink, black, white, and gray.
+当前版本内置 40 个常用命名颜色：红、橙、黄、绿、青、蓝、紫、粉、黑、白、灰、深红、酒红、砖红、珊瑚橙、橙红、琥珀、金色、米色、棕色、咖啡、卡其、橄榄绿、青柠绿、墨绿、青绿、天蓝、浅蓝、藏青、靛蓝、蓝紫、深紫、洋红、玫瑰红、桃粉、浅粉、银色、炭灰、象牙白和薄荷绿。
+The current version includes 40 common named colors: red, orange, yellow, green, cyan, blue, purple, pink, black, white, gray, dark red, wine red, brick red, coral, orange red, amber, gold, beige, brown, coffee brown, khaki, olive green, lime green, dark green, teal, sky blue, light blue, navy blue, indigo, violet, dark purple, magenta, rose red, peach pink, light pink, silver, charcoal, ivory, and mint green.
 
 这是一台经典计算机上的量子线路模拟器，没有连接真实量子处理器。
 This is a quantum-circuit simulator on a classical computer; it is not connected to real quantum hardware.
