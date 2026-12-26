@@ -1,13 +1,13 @@
 ﻿/*
- * 意识数据流示意演示模型 v0.1
+ * 意识数据流示意演示模型 v0.2
  * 对应文章：
  *   01 意识的不可复制绝对定理
  *   02 我即看见世界的一扇窗口
  *   03 微针阵列与无坍缩量子旁路映射系统
  *   05 阿贝尔群单一性与微观意识模型
  *
- * 说明：这是一个运行在普通计算机上的经典信息流程模型。
- * 它用矩阵、哈希链、低通滤波、图论指标和衰减函数做“结构类比”，
+ * 说明：这是运行在普通计算机上的经典信息流程模型。
+ * 它用矩阵、哈希链、低通滤波、图论指标和衰减函数做结构类比，
  * 不是量子场模拟，不是硬件实测，也不能证明意识理论本身成立。
  * 编译环境：Dev-C++ / Red Panda C++，C++11。
  */
@@ -60,7 +60,16 @@ static string hex64(uint64_t value) {
     return out.str();
 }
 
-/* ---------------- 1. 非交换路径：AB 不等于 BA ---------------- */
+static double eventDelta(const string& name) {
+    if (name == "看见") return 0.30;
+    if (name == "理解") return 0.50;
+    if (name == "回忆") return 0.10;
+    if (name == "观测记录") return -0.20;
+    if (name == "遗忘") return -0.40;
+    return 0.05;
+}
+
+/* ---------------- 1. 算子顺序敏感性 ---------------- */
 
 typedef array<array<double, 2>, 2> Matrix2;
 
@@ -93,7 +102,7 @@ static bool sameMatrix(const Matrix2& a, const Matrix2& b) {
     return true;
 }
 
-/* ---------------- 2. 状态快照与单向意识流 ---------------- */
+/* ---------------- 2. 逻辑事件流、快照和重建 ---------------- */
 
 struct FlowEvent {
     int seq;
@@ -102,15 +111,6 @@ struct FlowEvent {
     uint64_t previousHash;
     uint64_t selfHash;
 };
-
-static double eventDelta(const string& name) {
-    if (name == "看见") return 0.30;
-    if (name == "理解") return 0.50;
-    if (name == "回忆") return 0.10;
-    if (name == "测量") return -0.20;
-    if (name == "遗忘") return -0.40;
-    return 0.05;
-}
 
 class FlowStream {
 private:
@@ -164,6 +164,27 @@ public:
         }
         return previous == rootHash_;
     }
+
+    double replayedEnergy() const {
+        double total = 0.0;
+        for (size_t i = 0; i < events_.size(); ++i) {
+            total += eventDelta(events_[i].name);
+        }
+        return total;
+    }
+
+    uint64_t replayedRoot() const {
+        int seq = 0;
+        double energy = 0.0;
+        uint64_t previous = 0;
+        for (size_t i = 0; i < events_.size(); ++i) {
+            const FlowEvent& e = events_[i];
+            ++seq;
+            energy += eventDelta(e.name);
+            previous = calculateHash(seq, e.name, energy, previous);
+        }
+        return previous;
+    }
 };
 
 struct Snapshot {
@@ -182,7 +203,7 @@ static Snapshot takeSnapshot(const FlowStream& flow, const string& tag) {
     return s;
 }
 
-/* ---------------- 3. 低通观测窗口 ---------------- */
+/* ---------------- 3. 感知滤波比喻 ---------------- */
 
 struct FilterReport {
     double rawVariance;
@@ -235,7 +256,7 @@ static FilterReport runLowPassFilter(double alpha) {
     return r;
 }
 
-/* ---------------- 4. 图拓扑代理指标 ---------------- */
+/* ---------------- 4. 图代理指标 ---------------- */
 
 class DSU {
 private:
@@ -295,6 +316,10 @@ static double participationRatio(const vector<double>& weights) {
 
 /* ---------------- 5. 耦合层级衰减 ---------------- */
 
+static double massFromCoupling(double y, double vev) {
+    return y * vev / 2.0;
+}
+
 static double couplingStrength(double distance, double mass) {
     if (distance <= 1e-9) return 0.0;
     if (mass <= 1e-9) return 1.0 / distance;
@@ -303,8 +328,8 @@ static double couplingStrength(double distance, double mass) {
 
 /* ---------------- 演示章节 ---------------- */
 
-static void demoNonCommutativePath() {
-    printTitle("一、路径依赖：同样两个动作，顺序不同结果不同");
+static void demoOperatorOrder() {
+    printTitle("一、算子顺序敏感性：AB 不等于 BA");
 
     Matrix2 shearX;
     shearX[0][0] = 1; shearX[0][1] = 1;
@@ -322,22 +347,11 @@ static void demoNonCommutativePath() {
     cout << "先 Y 后 X 的变换结果 YX：\n";
     printMatrix(yx);
     cout << "矩阵是否相同：" << (sameMatrix(xy, yx) ? "相同" : "不同") << "\n";
-
-    FlowStream firstOrder;
-    firstOrder.apply("看见");
-    firstOrder.apply("理解");
-
-    FlowStream secondOrder;
-    secondOrder.apply("理解");
-    secondOrder.apply("看见");
-
-    cout << "事件链哈希，看见→理解：" << hex64(firstOrder.root()) << "\n";
-    cout << "事件链哈希，理解→看见：" << hex64(secondOrder.root()) << "\n";
-    cout << "这对应文章里的说法：意识携带顺序和历史，不能只保留可交换的总量。\n";
+    cout << "边界：这是算子不可交换性，不是弯曲空间中的和乐或环路路径依赖计算。\n";
 }
 
-static void demoSnapshotAndFlow() {
-    printTitle("二、状态快照可以复制，河流仍在继续");
+static void demoSnapshotRebuild() {
+    printTitle("二、投影取不到时，从逻辑事件序列重建");
 
     FlowStream flow;
     flow.apply("看见");
@@ -349,20 +363,45 @@ static void demoSnapshotAndFlow() {
     flow.apply("回忆");
     flow.apply("遗忘");
 
+    bool projectionAvailable = true;
+    projectionAvailable = false;
+
+    double rebuiltEnergy = flow.replayedEnergy();
+    uint64_t rebuiltRoot = flow.replayedRoot();
+    bool energyMatches = fabs(rebuiltEnergy - flow.energy()) < 1e-9;
+    bool rootMatches = rebuiltRoot == flow.root();
+
     cout << fixed << setprecision(2);
-    cout << "快照[" << saved.tag << "] 序号=" << saved.seq
-         << "，能量=" << saved.energy
+    cout << "旧快照[" << saved.tag << "] 序号=" << saved.seq
+         << "，状态值=" << saved.energy
          << "，哈希=" << hex64(saved.rootHash) << "\n";
-    cout << "当前河流 序号=" << flow.sequence()
-         << "，能量=" << flow.energy()
+    cout << "当前事件流 序号=" << flow.sequence()
+         << "，状态值=" << flow.energy()
          << "，哈希=" << hex64(flow.root()) << "\n";
-    cout << "快照哈希是否停留在旧位置：" << (savedRoot == saved.rootHash ? "是" : "否") << "\n";
-    cout << "当前事件链校验：" << (flow.verifyChain() ? "通过" : "失败") << "\n";
-    cout << "注意：哈希链只是历史连续性的经典类比，不是量子不可克隆定理的证明。\n";
+    cout << "模拟取回中断后，当前投影缓存是否可用："
+         << (projectionAvailable ? "可用" : "不可用") << "\n";
+    cout << "但事件数量仍为：" << flow.eventCount() << "，事件链校验："
+         << (flow.verifyChain() ? "通过" : "失败") << "\n";
+    cout << "按逻辑顺序重放后状态值=" << rebuiltEnergy
+         << "，哈希=" << hex64(rebuiltRoot) << "\n";
+    cout << "重建是否匹配当前流："
+         << ((energyMatches && rootMatches) ? "匹配" : "不匹配") << "\n";
+    cout << "这里的序号是逻辑先后，不是物理时间戳。若事件序列也被删除，\n";
+    cout << "程序演示的就是记录删除，不再是“取回路径中断”的失忆类比。\n";
+
+    FlowStream orderA;
+    orderA.apply("看见");
+    orderA.apply("理解");
+    FlowStream orderB;
+    orderB.apply("理解");
+    orderB.apply("看见");
+    cout << "顺序留痕哈希，看见→理解：" << hex64(orderA.root()) << "\n";
+    cout << "顺序留痕哈希，理解→看见：" << hex64(orderB.root()) << "\n";
+    cout << "哈希链演示的是顺序绑定、单向校验和防篡改；它不是不可交换算子。\n";
 }
 
 static void demoObserverFilter() {
-    printTitle("三、观测窗口：保留慢趋势，降低高频波动");
+    printTitle("三、感知滤波比喻：保留慢趋势，降低高频波动");
 
     FilterReport report = runLowPassFilter(0.18);
 
@@ -371,12 +410,13 @@ static void demoObserverFilter() {
     cout << "滤波后方差：" << report.filteredVariance << "\n";
     cout << "高频残差能量：" << report.residualEnergy << "\n";
     cout << "滤波结果与慢趋势相关系数：" << report.slowCorrelation << "\n";
-    cout << "这个低通系数是演示参数。文章没有给出“黄金绝对率”的可计算公式，\n";
-    cout << "所以这里不把 0.18 或某个黄金比例冒充成文章已经证明的物理常数。\n";
+    cout << "边界：低通处理的是信号随样本序号变化的频率成分，\n";
+    cout << "不能用它的时间常数直接推导第五部分的空间耦合力程。\n";
+    cout << "滤波系数 0.18 只是演示参数，不是“黄金绝对率”的数值解。\n";
 }
 
-static void demoRecallAndMeasurement() {
-    printTitle("四、回忆与测量：局部读取不等于改写历史");
+static void demoIndexAndRecord() {
+    printTitle("四、文本索引、只读检索和观测记录");
 
     FlowStream memory;
     memory.apply("看见");
@@ -403,24 +443,22 @@ static void demoRecallAndMeasurement() {
 
     vector<string> missed = searchArchive("无关环境噪声");
     vector<string> hits = searchArchive("窗口");
-
     uint64_t afterRecall = memory.root();
 
     cout << "无效线索命中数量：" << missed.size() << "\n";
     cout << "有效线索“窗口”命中：\n";
     for (size_t i = 0; i < hits.size(); ++i) cout << "  - " << hits[i] << "\n";
-    cout << "两次取回都没有改写事件链，哈希是否不变："
+    cout << "检索前后链哈希是否不变："
          << (beforeRecall == afterRecall ? "不变" : "发生变化") << "\n";
-    cout << "这只是检索匹配演示：取不到不等于快照被销毁，线索命中也不等于发生量子坍缩。\n";
+    cout << "关键词匹配只是文本索引原型，不等同于神经回忆或投影重建机制。\n";
 
-    memory.apply("外部测量并记录快照");
-    cout << "加入一次测量记录后，事件链哈希变为：" << hex64(memory.root()) << "\n";
-    cout << "这里区分的是读取和写入：回忆复制索引，测量则留下新的不可逆记录。\n";
-    cout << "它不是量子坍缩过程的数值求解，只是信息操作层面的示意。\n";
+    memory.apply("观测记录");
+    cout << "追加一次观测记录后，事件链哈希变为：" << hex64(memory.root()) << "\n";
+    cout << "这里只模拟写入留痕，不模拟量子叠加态坍缩或测量对状态的物理改变。\n";
 }
 
 static void demoTopologyAndCoupling() {
-    printTitle("五、拓扑代理指标与耦合层级");
+    printTitle("五、图代理指标与耦合层级");
 
     vector<GraphEdge> edges;
     edges.push_back({0, 1, 0.4});
@@ -441,28 +479,25 @@ static void demoTopologyAndCoupling() {
     thresholds.push_back(2.3);
     thresholds.push_back(3.0);
 
-    cout << "按距离阈值逐步连边，β0 是连通分量数，β1 用图的圈秩近似：\n";
-    cout << "阈值    边数    β0    β1\n";
+    cout << "按距离阈值逐步连边。β0 是连通分量数，图圈秩是 E-V+C：\n";
+    cout << "阈值    边数    β0    圈秩\n";
 
     for (size_t t = 0; t < thresholds.size(); ++t) {
         DSU dsu(6);
         int usedEdges = 0;
         for (size_t i = 0; i < edges.size(); ++i) {
             if (edges[i].distance <= thresholds[t]) {
-                if (dsu.unite(edges[i].u, edges[i].v)) {
-                    ++usedEdges;
-                } else {
-                    ++usedEdges;
-                }
+                dsu.unite(edges[i].u, edges[i].v);
+                ++usedEdges;
             }
         }
         int components = dsu.components();
-        int beta1 = cycleRank(6, usedEdges, components);
+        int rank = cycleRank(6, usedEdges, components);
         cout << fixed << setprecision(1)
              << setw(5) << thresholds[t]
              << setw(7) << usedEdges
              << setw(6) << components
-             << setw(6) << beta1 << "\n";
+             << setw(6) << rank << "\n";
     }
 
     vector<double> channels;
@@ -474,59 +509,71 @@ static void demoTopologyAndCoupling() {
 
     cout << fixed << setprecision(3);
     cout << "参与率 PR = " << participationRatio(channels)
-         << "，表示权重分布覆盖了多少个有效通道。\n";
-    cout << "注意：β1 和 PR 只是经典代理量；完整方案需要从微针数据计算持续同调，\n";
-    cout << "本程序没有采集硬件，也没有生成真实实验数据。\n";
+         << "，表示权重分布的有效覆盖数量，不是耦合常数 C 或 y。\n";
+    cout << "图圈秩只是一维图上的第一同调代理，不能替代完整持续同调。\n";
 
-    cout << "\n耦合强度示意，质量参数 m 越大，随距离衰减越快：\n";
-    cout << "  r     m=0      m=0.25   m=0.50   m=1.00\n";
-    vector<double> masses;
-    masses.push_back(0.0);
-    masses.push_back(0.25);
-    masses.push_back(0.50);
-    masses.push_back(1.00);
+    const double vev = 2.0;
+    vector<double> couplings;
+    couplings.push_back(0.0);
+    couplings.push_back(0.25);
+    couplings.push_back(0.50);
+    couplings.push_back(1.00);
+
+    cout << "\n归一化关系 m = y*v/2，本演示取 v=2，因此数值上 m=y。\n";
+    cout << "  y     m    lambda   r=1     r=2     r=3\n";
 
     vector<double> distances;
     distances.push_back(1.0);
     distances.push_back(2.0);
     distances.push_back(3.0);
 
-    for (size_t i = 0; i < distances.size(); ++i) {
-        double r = distances[i];
-        cout << fixed << setprecision(2) << setw(5) << r;
-        for (size_t j = 0; j < masses.size(); ++j) {
-            cout << setw(9) << couplingStrength(r, masses[j]);
+    for (size_t i = 0; i < couplings.size(); ++i) {
+        double y = couplings[i];
+        double m = massFromCoupling(y, vev);
+        cout << fixed << setprecision(2)
+             << setw(5) << y << setw(6) << m;
+        if (m <= 1e-9) {
+            cout << setw(9) << "inf";
+        } else {
+            cout << setw(9) << 1.0 / m;
+        }
+        for (size_t j = 0; j < distances.size(); ++j) {
+            double r = distances[j];
+            cout << setw(9) << couplingStrength(r, m);
         }
         cout << "\n";
     }
+    cout << "这些都是无量纲演示值，不是核力力程、粒子质量或生物信号测量值。\n";
 }
 
 static void demoBoundary() {
     printTitle("六、这个演示能说明什么，不能说明什么");
     cout << "能展示的内容：\n";
-    cout << "  1. 事件顺序会改变经典状态和历史哈希。\n";
-    cout << "  2. 快照是副本，持续演化的事件流不能被一帧快照替代。\n";
-    cout << "  3. 低通窗口可以分离慢趋势和高频波动。\n";
-    cout << "  4. 回忆读取与写入测量可以在程序里分开处理。\n";
-    cout << "  5. 图连通性、圈秩、参与率和衰减函数可以作为后续数据程序的接口原型。\n\n";
+    cout << "  1. 耦合强度变化后，归一化质量、力程和衰减曲线如何变化。\n";
+    cout << "  2. 投影快照不可用时，只要逻辑事件序列还在，就可以重放重建。\n";
+    cout << "  3. 算子顺序会改变经典矩阵结果，哈希链可以给事件顺序留痕。\n";
+    cout << "  4. 低通窗口可以作为感知过滤的信号处理类比。\n";
+    cout << "  5. 文本索引读取和观测记录写入可以分开建模。\n";
+    cout << "  6. 连通分量、图圈秩和参与率可以作为后续数据程序的接口原型。\n\n";
 
     cout << "不能宣称的内容：\n";
     cout << "  - 不能证明量子不可克隆、量子相干意识或文章中的物理模型。\n";
-    cout << "  - 不能替代微针阵列实验、持续同调计算或真实生理信号处理。\n";
-    cout << "  - 不能把这里的任意参数当成实验测量值。\n";
-    cout << "  - 若后续接入真实数据，应保留来源、采样率、电极位置和失败样本。\n";
+    cout << "  - 不能把逻辑序号当成物理时间，也不能把归一化滑块当成实验参数。\n";
+    cout << "  - 不能把关键词检索等同于神经回忆，不能把追加日志等同于量子测量。\n";
+    cout << "  - 不能用图圈秩替代完整持续同调，不能用参与率替代耦合常数。\n";
+    cout << "  - 不能替代微针阵列实验、真实数据采集、伦理审批和跨被试验证。\n";
 }
 
 int main() {
     setupConsole();
 
-    cout << "意识数据流示意演示模型 v0.1\n";
+    cout << "意识数据流示意演示模型 v0.2\n";
     cout << "对应四篇文章的经典结构类比，不是量子模拟或硬件实测。\n";
 
-    demoNonCommutativePath();
-    demoSnapshotAndFlow();
+    demoOperatorOrder();
+    demoSnapshotRebuild();
     demoObserverFilter();
-    demoRecallAndMeasurement();
+    demoIndexAndRecord();
     demoTopologyAndCoupling();
     demoBoundary();
 
