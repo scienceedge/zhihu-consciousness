@@ -1,5 +1,5 @@
-﻿意识数据流示意演示模型说明 v0.2
-Consciousness Data Stream Demonstration Model README v0.2
+﻿意识数据流示意演示模型说明 v0.3
+Consciousness Data Stream Demonstration Model README v0.3
 
 本程序依据“意识系列”四篇文章制作，只做经典信息结构的可视化示意。
 This program is a classical information-structure demonstration based on the four consciousness-series articles.
@@ -10,8 +10,8 @@ It is neither a quantum-field simulation nor a measured result from a microneedl
 程序不会证明文章中的物理猜想，只会把其中几个可编程的结构做成可运行的类比。
 The program does not prove the physical hypotheses in the articles; it turns several programmable structures into runnable analogies.
 
-v0.2 把两个核心交互放在第一页：耦合强度到衰减曲线，以及投影不可用时从逻辑事件流重建状态。
-Version 0.2 places two core interactions on the first page: coupling strength with attenuation curves, and state reconstruction from the logical event stream when projection retrieval fails.
+v0.3 按第 05 篇原文修正质量公式，并在第一页标出“波先于汤川”的逻辑先后、定性耦合层级，以及事件记录与投影缓存的区别。
+Version 0.3 corrects the mass formula according to the fifth article and marks the logical priority of the wave over the Yukawa form, qualitative coupling levels, and the distinction between event records and projection cache on the first page.
 
 其余模块保留为边界明确的类比，不再把不同数学性质混称为同一个证明。
 The remaining modules are retained as clearly bounded analogies rather than being presented as proofs of the same mathematical property.
@@ -34,14 +34,14 @@ README_bilingual.txt is this bilingual Chinese-English README.
 如果双击 .cpp 后看到的是源码，请改为打开 HTML 页面或 exe。
 If double-clicking the .cpp shows source code, open the HTML page or the exe instead.
 
-exe 运行到“按回车键关闭窗口”时，在本机测得专用内存约 1.96 MB、工作集约 7.80 MB、6 个线程和 117 个句柄。
-When the exe was waiting at “press Enter to close” on this computer, it used about 1.96 MB of private memory, 7.80 MB of working set, 6 threads, and 117 handles.
+exe 运行到“按回车键关闭窗口”时，在本机测得专用内存约 2.03 MB、工作集约 7.86 MB、7 个线程和 108 个句柄。
+When the exe was waiting at “press Enter to close” on this computer, it used about 2.03 MB of private memory, 7.86 MB of working set, 7 threads, and 108 handles.
 
-exe 文件大小为 1,098,240 字节，约 1.05 MiB。
-The exe file size is 1,098,240 bytes, approximately 1.05 MiB.
+exe 文件大小为 1,099,264 字节，约 1.05 MiB。
+The exe file size is 1,099,264 bytes, approximately 1.05 MiB.
 
-同一版网页在 Chromium 内核浏览器中测得 JavaScript 堆约 9.54 MB、239 个 DOM 节点、2 个画布，并且没有外部网络资源。
-In a Chromium-based browser, the same web version used about 9.54 MB of JavaScript heap, 239 DOM nodes, and 2 canvases, with no external network resources.
+同一版网页在 Chromium 内核浏览器中测得 JavaScript 堆约 9.54 MB、251 个 DOM 节点、2 个画布，并且没有外部网络资源。
+In a Chromium-based browser, the same web version used about 9.54 MB of JavaScript heap, 251 DOM nodes, and 2 canvases, with no external network resources.
 
 这些数值会随操作系统、浏览器版本和窗口状态变化，不是最低配置保证。
 These values vary with the operating system, browser version, and window state, and are not minimum-system requirements.
@@ -60,14 +60,23 @@ The source is saved as UTF-8 with BOM, and the program switches the Windows cons
 如果旧版控制台仍显示乱码，请使用 Windows Terminal，或手动执行 chcp 65001 后再运行。
 If an older console still shows garbled text, use Windows Terminal, or run chcp 65001 before starting the program.
 
-第一页的耦合模块使用归一化关系 m = yv/2，并取 v = 2，因此数值上 m = y。
-The coupling module on the first page uses the normalized relation m = yv/2 and sets v = 2, so numerically m = y.
+第一页的耦合模块按第 05 篇原文使用 m = yv/√2，并取归一化真空期望值 v = √2，因此数值上 m = y。
+The coupling module on the first page follows the fifth article with m = yv/√2 and uses the normalized vacuum expectation value v = √2, so numerically m = y.
 
-力程显示为无量纲演示量 λ = 1/m；y 为零时显示长程基线 1/r。
-The displayed range is the dimensionless demonstration quantity λ = 1/m; when y is zero, the long-range baseline 1/r is shown.
+y=0 时 m=0，静态解回到 φ∝1/r；y 非零后才出现 exp(-mr)/r 衰减项。
+When y=0, m=0 and the static solution returns to φ∝1/r; the exp(-mr)/r attenuation term appears only for nonzero coupling.
 
-“长程、中程、短程”只是界面分区，不是文章给出的实验阈值。
-The labels “long range”, “medium range”, and “short range” are interface bins, not experimental thresholds given in the articles.
+页面用这个顺序表示“波先于汤川”的逻辑先后，不表示物理时间上的先后。
+This order represents the logical priority of the wave over the Yukawa form, not a temporal sequence in physical time.
+
+力程显示为无量纲演示量 λ = 1/m；这里没有代入 ħ、c、fm 或真实粒子质量。
+The displayed range is the dimensionless demonstration quantity λ = 1/m; ħ, c, femtometres, and real particle masses are not substituted here.
+
+原文把层级叙述为长程基底、弱耦合投影界面和强耦合局部绑定，但没有给出 yₙ 的递推公式。
+The article describes levels as a long-range base, weak-coupling projection interface, and strong-coupling local binding, but it does not provide a recurrence formula for yₙ.
+
+因此网页档位和控制台采样值只是定性展示，不是离散耦合方程、实验阈值或粒子质量拟合。
+Therefore, the web level bins and console sample values are qualitative displays, not a discrete coupling recurrence, experimental thresholds, or fitted particle masses.
 
 第一页的重建模块只清空当前投影缓存，不删除逻辑事件序列。
 The reconstruction module clears only the current projection cache and does not delete the logical event sequence.
@@ -80,6 +89,12 @@ The sequence numbers represent logical order, not physical clock time.
 
 如果连事件序列也被删除，程序演示的就是记录删除，不再是“取回路径中断”的失忆类比。
 If the event sequence itself is deleted, the program demonstrates record loss rather than the amnesia analogy of an interrupted retrieval path.
+
+程序能重放的是编码后的事件记录和哈希链；第 05 篇所说“水库干了、河没断”的本体守恒仍是物理和哲学主张。
+The program can replay encoded event records and the hash chain; the ontological conservation expressed in the fifth article as an empty reservoir but an unbroken river remains a physical and philosophical claim.
+
+因此重建成功不能被说成已经证明意识本体、全局纠缠或量子信息守恒。
+Therefore, successful reconstruction must not be presented as proof of an ontological self, global entanglement, or quantum-information conservation.
 
 顺序模块中的 AB 与 BA 只说明算子作用顺序会改变经典矩阵结果。
 AB and BA in the order module only show that operator order can change a classical matrix result.
@@ -110,6 +125,9 @@ The “Golden Absolute Rate” is an author-coined concept, and the articles do 
 
 索引模块用关键词匹配表示文本检索，不把它等同于神经回忆或投影重建机制。
 The index module uses keyword matching for text retrieval and does not equate it with neural recall or projection reconstruction.
+
+第 05 篇把回忆写成信息熵抓取、旧连结重新对接和吸引子重构；本程序没有实现这套动力学。
+The fifth article describes recall as information-entropy retrieval, reconnection of old links, and attractor reconstruction; this program does not implement that dynamics.
 
 检索是只读操作，成功或失败都不会改变演示哈希链。
 Retrieval is read-only and does not change the demonstration hash chain, whether it succeeds or fails.

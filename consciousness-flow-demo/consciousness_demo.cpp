@@ -1,5 +1,5 @@
 ﻿/*
- * 意识数据流示意演示模型 v0.2
+ * 意识数据流示意演示模型 v0.3
  * 对应文章：
  *   01 意识的不可复制绝对定理
  *   02 我即看见世界的一扇窗口
@@ -317,7 +317,7 @@ static double participationRatio(const vector<double>& weights) {
 /* ---------------- 5. 耦合层级衰减 ---------------- */
 
 static double massFromCoupling(double y, double vev) {
-    return y * vev / 2.0;
+    return y * vev / sqrt(2.0);
 }
 
 static double couplingStrength(double distance, double mass) {
@@ -380,8 +380,11 @@ static void demoSnapshotRebuild() {
          << "，哈希=" << hex64(flow.root()) << "\n";
     cout << "模拟取回中断后，当前投影缓存是否可用："
          << (projectionAvailable ? "可用" : "不可用") << "\n";
+    cout << "程序内事件记录：保留；当前投影缓存：中断后等待重建。\n";
     cout << "但事件数量仍为：" << flow.eventCount() << "，事件链校验："
          << (flow.verifyChain() ? "通过" : "失败") << "\n";
+    cout << "边界：事件链可重放只说明这个经典记录模型可恢复状态；\n";
+    cout << "它不能证明文章所说的无衰减本体或全局纠缠真实守恒。\n";
     cout << "按逻辑顺序重放后状态值=" << rebuiltEnergy
          << "，哈希=" << hex64(rebuiltRoot) << "\n";
     cout << "重建是否匹配当前流："
@@ -451,6 +454,7 @@ static void demoIndexAndRecord() {
     cout << "检索前后链哈希是否不变："
          << (beforeRecall == afterRecall ? "不变" : "发生变化") << "\n";
     cout << "关键词匹配只是文本索引原型，不等同于神经回忆或投影重建机制。\n";
+    cout << "原文把回忆写成信息熵抓取、旧连结重连和吸引子重构；本程序没有实现这些机制。\n";
 
     memory.apply("观测记录");
     cout << "追加一次观测记录后，事件链哈希变为：" << hex64(memory.root()) << "\n";
@@ -512,14 +516,17 @@ static void demoTopologyAndCoupling() {
          << "，表示权重分布的有效覆盖数量，不是耦合常数 C 或 y。\n";
     cout << "图圈秩只是一维图上的第一同调代理，不能替代完整持续同调。\n";
 
-    const double vev = 2.0;
+    const double vev = sqrt(2.0);
     vector<double> couplings;
     couplings.push_back(0.0);
     couplings.push_back(0.25);
     couplings.push_back(0.50);
     couplings.push_back(1.00);
 
-    cout << "\n归一化关系 m = y*v/2，本演示取 v=2，因此数值上 m=y。\n";
+    cout << "\n逻辑先后：y=0 时 m=0，静态解为 1/r；y 非零后才出现 exp(-mr)/r 衰减项。\n";
+    cout << "原文把层级叙述为长程基底、弱耦合投影界面和强耦合局部绑定，\n";
+    cout << "但没有给出 y_n 的递推公式；下面的离散取值只是演示采样，不是实验阈值。\n";
+    cout << "归一化关系 m = y*v/sqrt(2)，本演示取 v=sqrt(2)，因此数值上 m=y。\n";
     cout << "  y     m    lambda   r=1     r=2     r=3\n";
 
     vector<double> distances;
@@ -558,6 +565,8 @@ static void demoBoundary() {
 
     cout << "不能宣称的内容：\n";
     cout << "  - 不能证明量子不可克隆、量子相干意识或文章中的物理模型。\n";
+    cout << "  - 不能把定性耦合层级冒充成已有递推公式、粒子质量或实验阈值。\n";
+    cout << "  - 不能把事件链可重放冒充成意识本体守恒的物理证明。\n";
     cout << "  - 不能把逻辑序号当成物理时间，也不能把归一化滑块当成实验参数。\n";
     cout << "  - 不能把关键词检索等同于神经回忆，不能把追加日志等同于量子测量。\n";
     cout << "  - 不能用图圈秩替代完整持续同调，不能用参与率替代耦合常数。\n";
@@ -567,7 +576,7 @@ static void demoBoundary() {
 int main() {
     setupConsole();
 
-    cout << "意识数据流示意演示模型 v0.2\n";
+    cout << "意识数据流示意演示模型 v0.3\n";
     cout << "对应四篇文章的经典结构类比，不是量子模拟或硬件实测。\n";
 
     demoOperatorOrder();

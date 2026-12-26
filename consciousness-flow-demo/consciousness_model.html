@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>意识数据流示意模型 v0.2</title>
+<title>意识数据流示意模型 v0.3</title>
 <style>
   :root {
     --bg: #0b1020;
@@ -122,7 +122,7 @@
   <h1>意识数据流示意演示模型 v0.2</h1>
   <p>对应四篇文章：不可复制定理、观察窗口、微针映射系统、阿贝尔群与耦合层级。</p>
   <p>这是可交互的经典信息结构模型，不是量子模拟、硬件实测或意识存在性的证明。</p>
-  <div class="warning">v0.2 把“核心机制”和“比喻模块”分开：耦合衰减与事件重建放在第一页；矩阵、哈希、滤波、检索和图指标都标明各自的数学边界。</div>
+  <div class="warning">v0.3 按第 05 篇原文修正质量公式，并把“波先于汤川”“逐级耦合只有定性层级、没有给出递推数值公式”“程序记录可重建不等于证明本体守恒”这三条边界标清楚。</div>
 </header>
 
 <nav>
@@ -139,13 +139,13 @@
     <div class="grid">
       <div class="card">
         <h2>耦合强度、质量和力程</h2>
-        <p class="desc">这里采用第 05 篇讨论中的归一化关系：质量由耦合强度和真空期望值决定，而不是把质量当成完全任意的滑块。</p>
-        <label>耦合强度 y = <b id="yValue">0.50</b>，归一化真空期望值 v = 2</label>
+        <p class="desc">这里采用第 05 篇原文的关系：质量由汤川耦合强度和希格斯真空期望值决定，而不是把质量当成完全任意的滑块。</p>
+        <label>耦合强度 y = <b id="yValue">0.50</b>，归一化真空期望值 v = √2</label>
         <input id="ySlider" type="range" min="0" max="2" step="0.01" value="0.50">
         <div class="stat-row">
-          <div class="stat"><div class="num" id="massValue">0.50</div><div class="label">归一化质量 m = yv/2</div></div>
+          <div class="stat"><div class="num" id="massValue">0.50</div><div class="label">归一化质量 m = yv/√2</div></div>
           <div class="stat"><div class="num" id="rangeValue">2.00</div><div class="label">演示力程 λ = 1/m</div></div>
-          <div class="stat"><div class="num" id="levelValue">中程</div><div class="label">交互分级</div></div>
+          <div class="stat"><div class="num" id="levelValue">中程</div><div class="label">当前定性区间</div></div>
         </div>
         <canvas id="couplingCanvas" width="640" height="320"></canvas>
         <div class="legend">
@@ -153,7 +153,14 @@
           <span><i class="dot" style="background:#fbbf24"></i>当前 y：exp(-mr)/r</span>
         </div>
         <p class="muted" id="couplingExplain"></p>
-        <div class="note">页面上的“长程、中程、短程”只是为了交互显示设置的归一化分区，不是文章给出的实验阈值。程序只直接计算衰减曲线，不证明“耦合层级必然产生意识复杂度”。</div>
+        <div class="formula">逻辑先后：y=0 的无质量基底 φ∝1/r → y≠0 后出现 exp(-mr)/r 衰减项</div>
+        <div class="timeline">
+          <span class="chip level-chip" data-level="base">y=0 长程基底</span>
+          <span class="chip level-chip" data-level="weak">弱耦合界面</span>
+          <span class="chip level-chip" data-level="mid">中间耦合层</span>
+          <span class="chip level-chip" data-level="strong">强耦合局部绑定</span>
+        </div>
+        <div class="note">原文写了“逐级锁定的耦合递推”，但没有给出 yₙ 的递推公式或数值阈值。这里的档位只对应原文“长程基底—弱耦合投影—强耦合即时绑定”的定性叙述，不伪造离散方程、粒子质量或实验判据。</div>
       </div>
 
       <div class="card">
@@ -176,12 +183,16 @@
           <div class="stat"><div class="num" id="flowEnergy">0.00</div><div class="label">演示状态值</div></div>
           <div class="stat"><div class="num" id="flowVerify">通过</div><div class="label">链校验</div></div>
         </div>
+        <div class="stat-row">
+          <div class="stat"><div class="num ok" id="recordStatus">无事件</div><div class="label">程序内事件记录</div></div>
+          <div class="stat"><div class="num" id="projectionStatus">未生成</div><div class="label">当前投影缓存</div></div>
+        </div>
         <div class="formula hash" id="flowRoot">root = 0000000000000000</div>
         <h3>事件序列</h3>
         <div class="timeline" id="flowEvents"><span class="muted">还没有事件。</span></div>
         <h3>当前投影</h3>
         <div id="projectionBox" class="formula">尚未保存投影快照。</div>
-        <div class="note">这里的序号表示逻辑先后，不表示物理时钟时间。若连事件序列也被清空，那演示的是记录被删除，不再是“取回路径中断”的失忆类比。</div>
+        <div class="note">这里的序号表示逻辑先后，不表示物理时钟时间。若连事件序列也被清空，那演示的是记录被删除，不再是“取回路径中断”的失忆类比。原文用“无衰减的河”和“水库快照”讲本体与记忆；本程序能直接重放的只是事件记录，不能证明意识本体守恒。</div>
       </div>
     </div>
   </section>
@@ -258,6 +269,7 @@
         <h2>读取、重建和记录分开</h2>
         <ul class="tight">
           <li>关键词命中只说明文本索引里存在对应条目，不说明生物记忆就是数据库查询。</li>
+          <li>第 05 篇把回忆写成信息熵抓取、旧连结重新对接和吸引子重构；本页只做文本索引与事件重放类比，没有实现这套神经机制。</li>
           <li>无效线索命中 0 条，不代表事件流或可重建状态被删除。</li>
           <li>检索是只读操作，不会改变演示链哈希。</li>
           <li>“追加观测记录”只模拟写入留痕；本页没有模拟叠加态、坍缩或测量对量子态的改变。</li>
@@ -304,8 +316,8 @@
         <div>
           <h3 class="ok">可以展示</h3>
           <ul class="tight">
-            <li>耦合强度变化后，归一化质量、力程和衰减曲线如何变化。</li>
-            <li>投影快照取不到时，只要逻辑事件序列还在，就可以重放重建当前状态。</li>
+            <li>耦合强度变化后，归一化质量、力程和衰减曲线如何变化，并显示 y=0 基底与 y≠0 耦合显现的逻辑先后。</li>
+            <li>投影快照取不到时，只要逻辑事件序列还在，就可以重放重建当前状态，同时区分事件记录和投影缓存。</li>
             <li>算子顺序会改变经典矩阵结果，哈希链可以给事件顺序留痕。</li>
             <li>低通窗口可以作为感知过滤的信号处理类比。</li>
             <li>文本索引读取和观测记录写入可以分开建模。</li>
@@ -316,6 +328,8 @@
           <h3 class="bad">不能宣称</h3>
           <ul class="tight">
             <li>不能证明量子不可克隆、脑内量子相干、真空耦合或文章中的意识模型。</li>
+            <li>不能把定性耦合层级冒充成已经给出递推公式、粒子质量或实验阈值的定量模型。</li>
+            <li>不能把事件链可重放冒充成“意识本体守恒”的物理证明。</li>
             <li>不能把逻辑事件序号冒充物理时间，也不能把归一化滑块当成实验拟合参数。</li>
             <li>不能把关键词检索等同于神经回忆，不能把追加日志等同于量子测量。</li>
             <li>不能用图圈秩替代完整持续同调，不能用参与率替代耦合常数。</li>
@@ -327,7 +341,7 @@
   </section>
 </main>
 
-<footer>单文件 HTML，无需联网；文件名 consciousness_model.html；版本 v0.2。</footer>
+<footer>单文件 HTML，无需联网；文件名 consciousness_model.html；版本 v0.3。</footer>
 
 <script>
 (function () {
@@ -372,17 +386,24 @@
 
   /* ---------- 核心 1：耦合衰减 ---------- */
   function massFromY(y) {
-    var v = 2.0;
-    return y * v / 2.0;
+    var vev = Math.SQRT2;
+    return y * vev / Math.SQRT2;
   }
   function rangeFromMass(m) {
     return m <= 1e-9 ? Infinity : 1 / m;
   }
+  function couplingCategory(y, m) {
+    if (y <= 0.001) return "base";
+    if (m < 0.35) return "weak";
+    if (m < 0.90) return "mid";
+    return "strong";
+  }
   function couplingLevel(y, m) {
-    if (y <= 0.001) return "长程基线";
-    if (m < 0.35) return "较长程";
-    if (m < 0.90) return "中程";
-    return "短程";
+    var category = couplingCategory(y, m);
+    if (category === "base") return "长程基底";
+    if (category === "weak") return "弱耦合层";
+    if (category === "mid") return "中间层";
+    return "强耦合层";
   }
   window.drawCoupling = function () {
     var canvas = document.getElementById("couplingCanvas");
@@ -398,8 +419,12 @@
     document.getElementById("rangeValue").textContent = isFinite(lambda) ? fmt(lambda, 2) : "∞";
     document.getElementById("levelValue").textContent = couplingLevel(y, m);
     document.getElementById("couplingExplain").textContent = y <= 0.001
-      ? "y=0 时 m=0，曲线回到 1/r 的长程形式。"
-      : "当前归一化质量 m=" + fmt(m,2) + "，衰减项为 exp(-" + fmt(m,2) + "r)/r；力程约为 1/m=" + fmt(lambda,2) + "。";
+      ? "逻辑先后的基底在这一端：y=0、m=0，静态解回到 φ∝1/r，没有指数衰减项。"
+      : "耦合项出现后，归一化质量 m=" + fmt(m,2) + "，衰减项为 exp(-" + fmt(m,2) + "r)/r；演示力程约为 1/m=" + fmt(lambda,2) + "。";
+    var category = couplingCategory(y, m);
+    document.querySelectorAll(".level-chip").forEach(function (chip) {
+      chip.classList.toggle("saved", chip.dataset.level === category);
+    });
 
     ctx.clearRect(0, 0, w, h);
     ctx.strokeStyle = "#263152";
@@ -453,7 +478,19 @@
     document.getElementById("flowSeq").textContent = flow.seq;
     document.getElementById("flowEnergy").textContent = fmt(flow.energy, 2);
     document.getElementById("flowRoot").textContent = "root = " + hex64(flow.root);
-    document.getElementById("flowVerify").textContent = verifyFlow() ? "通过" : "失败";
+    var chainOk = verifyFlow();
+    document.getElementById("flowVerify").textContent = chainOk ? "通过" : "失败";
+    var recordStatus = document.getElementById("recordStatus");
+    recordStatus.textContent = !flow.events.length ? "无事件" : (chainOk ? "保留" : "校验失败");
+    recordStatus.className = "num " + (!flow.events.length ? "" : (chainOk ? "ok" : "bad"));
+    var projectionStatus = document.getElementById("projectionStatus");
+    if (flow.projection) {
+      projectionStatus.textContent = flow.projection.rebuilt ? "已重建" : "可用";
+      projectionStatus.className = "num ok";
+    } else {
+      projectionStatus.textContent = flow.events.length ? "取回中断" : "未生成";
+      projectionStatus.className = "num gold-text";
+    }
     var box = document.getElementById("flowEvents");
     box.innerHTML = flow.events.length
       ? flow.events.map(function (e) {
