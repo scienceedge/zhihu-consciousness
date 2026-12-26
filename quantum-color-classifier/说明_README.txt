@@ -141,3 +141,5 @@ Its value is an inspectable process, runnable formulas, and reproducible results
 
 后续这个项目的新文件都放在 quantum-color-classifier 文件夹中，除非另有说明。
 Future files for this project should be placed in the quantum-color-classifier folder unless otherwise requested.
+
+不支持索尼电视四色补色DLC。
