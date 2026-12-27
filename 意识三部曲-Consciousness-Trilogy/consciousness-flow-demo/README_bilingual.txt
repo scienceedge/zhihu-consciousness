@@ -1,5 +1,5 @@
-﻿意识数据流示意演示模型说明 v0.5
-Consciousness Data Stream Demonstration Model README v0.5
+﻿意识数据流示意演示模型说明（网页修订版，2026-12-27）
+Consciousness Data Stream Demonstration Model README (Web Revision, 2026-12-27)
 
 本程序依据“意识系列”四篇文章制作，只做经典信息结构的可视化示意。
 This program is a classical information-structure demonstration based on the four consciousness-series articles.
@@ -10,14 +10,18 @@ It is neither a quantum-field simulation nor a measured result from a microneedl
 程序不会证明文章中的物理猜想，只会把其中几个可编程的结构做成可运行的类比。
 The program does not prove the physical hypotheses in the articles; it turns several programmable structures into runnable analogies.
 
-v0.5 在网页和控制台程序中同步加入“同源漩涡”概念示意，用来说明“普通人的意识也来自同一海洋”只是本体论前提，程序不能检测他人意识。
-Version 0.5 adds the shared-ocean vortex illustration to both the web page and console program, showing that “ordinary people's consciousness also comes from the same ocean” is an ontological premise rather than something the program can detect in other minds.
+2026-12-27 网页修订版把“上帝海洋”加为第一个标签，用二维涨落场和低通观测结果对应滤波前的原始数据流；网页标签顺序为上帝海洋、两个核心机制、顺序与哈希、感知滤波、索引与记录、采集包与拓扑、边界。
+
+The 2026-12-27 web revision adds “God’s Ocean” as the first tab, using a two-dimensional fluctuation field and its low-pass observation to represent the raw data flow before filtering. The web tabs are God’s Ocean, Core Mechanisms, Order and Hash, Perceptual Filtering, Index and Records, Packets and Topology, and Boundaries.
+
+consciousness_demo.exe 仍是此前的 v0.5 控制台构建，尚未同步 2026-12-27 网页修订，因此没有新的二维海洋动画；要同步 exe，需要恢复或重建 C++ 源码后重新编译。
+consciousness_demo.exe remains the earlier v0.5 console build and has not yet received the 2026-12-27 web revision, so it does not include the new two-dimensional ocean animation; synchronizing it requires restoring or rebuilding the C++ source and compiling a new executable.
 
 v0.4 按第 03 篇结语加入最小模拟采集包检查器，并说明固定图指标不是从采集包计算出的持久同调。
 Version 0.4 added a minimal simulated acquisition-packet checker according to the closing section of the third article and clarified that the fixed graph metrics are not persistent homology computed from acquisition packets.
 
-v0.3 按第 05 篇原文修正质量公式，并在第一页标出“波先于汤川”的逻辑先后、定性耦合层级，以及事件记录与投影缓存的区别。
-Version 0.3 corrected the mass formula according to the fifth article and marked the logical priority of the wave over the Yukawa form, qualitative coupling levels, and the distinction between event records and projection cache on the first page.
+v0.3 按第 05 篇原文修正质量公式，并在“两个核心机制”标签标出“波先于汤川”的逻辑先后、定性耦合层级，以及事件记录与投影缓存的区别。
+Version 0.3 corrected the mass formula according to the fifth article and marked the logical priority of the wave over the Yukawa form, qualitative coupling levels, and the distinction between event records and projection cache in the “Core Mechanisms” tab.
 
 其余模块保留为边界明确的类比，不再把不同数学性质混称为同一个证明。
 The remaining modules are retained as clearly bounded analogies rather than being presented as proofs of the same mathematical property.
@@ -25,11 +29,11 @@ The remaining modules are retained as clearly bounded analogies rather than bein
 文件列表如下。
 The file list is as follows.
 
-consciousness_model.html 是 v0.5 单文件交互网页，双击后会用浏览器打开。
-consciousness_model.html is the v0.5 single-file interactive web page and opens in a browser by double-clicking.
+consciousness_model.html 是 2026-12-27 网页修订版单文件交互页面，双击后会用浏览器打开。
+consciousness_model.html is the 2026-12-27 revised single-file interactive web page and opens in a browser by double-clicking.
 
-consciousness_demo.exe 是 v0.5 的 32 位 Windows 控制台演示程序，已静态链接运行库。
-consciousness_demo.exe is the v0.5 32-bit Windows console demonstration program with statically linked runtime libraries.
+consciousness_demo.exe 是此前的 v0.5 32 位 Windows 控制台演示程序，已静态链接运行库，尚未同步网页修订。
+consciousness_demo.exe is the earlier v0.5 32-bit Windows console demonstration program with statically linked runtime libraries and has not yet received the web revision.
 
 本交付不包含 C++ 源文件，也不提供重新编译步骤。
 This delivery does not include the C++ source file or rebuild instructions.
@@ -46,8 +50,8 @@ When the exe was waiting at “press Enter to close” on this computer, it used
 exe 文件大小为 1,103,872 字节，约 1.05 MiB。
 The exe file size is 1,103,872 bytes, approximately 1.05 MiB.
 
-同一版网页在 Chromium 内核浏览器中测得 JavaScript 堆约 9.54 MB、365 个 DOM 节点、2 个画布、2 个内联 SVG，并且没有外部网络资源。
-In a Chromium-based browser, the same web version used about 9.54 MB of JavaScript heap, 365 DOM nodes, 2 canvases, and 2 inline SVGs, with no external network resources.
+网页修订版包含四个画布和一个内联 SVG，没有外部网络资源；JavaScript 堆和 DOM 节点数会随浏览器与动画状态变化，不沿用旧版测量值。
+The revised web page contains four canvases and one inline SVG, with no external network resources. JavaScript heap and DOM-node counts vary with the browser and animation state, so older measurements are not reused.
 
 这些数值会随操作系统、浏览器版本和窗口状态变化，不是最低配置保证。
 These values vary with the operating system, browser version, and window state, and are not minimum-system requirements.
@@ -58,8 +62,8 @@ The exe switches the Windows console code page to UTF-8 at startup.
 如果旧版控制台仍显示乱码，请使用 Windows Terminal，或手动执行 chcp 65001 后再运行。
 If an older console still shows garbled text, use Windows Terminal, or run chcp 65001 before starting the program.
 
-第一页的耦合模块按第 05 篇原文使用 m = yv/√2，并取归一化真空期望值 v = √2，因此数值上 m = y。
-The coupling module on the first page follows the fifth article with m = yv/√2 and uses the normalized vacuum expectation value v = √2, so numerically m = y.
+“两个核心机制”标签的耦合模块按第 05 篇原文使用 m = yv/√2，并取归一化真空期望值 v = √2，因此数值上 m = y。
+The coupling module in the “Core Mechanisms” tab follows the fifth article with m = yv/√2 and uses the normalized vacuum expectation value v = √2, so numerically m = y.
 
 y=0 时 m=0，静态解回到 φ∝1/r；y 非零后才出现 exp(-mr)/r 衰减项。
 When y=0, m=0 and the static solution returns to φ∝1/r; the exp(-mr)/r attenuation term appears only for nonzero coupling.
@@ -76,7 +80,7 @@ The article describes levels as a long-range base, weak-coupling projection inte
 因此网页档位和控制台采样值只是定性展示，不是离散耦合方程、实验阈值或粒子质量拟合。
 Therefore, the web level bins and console sample values are qualitative displays, not a discrete coupling recurrence, experimental thresholds, or fitted particle masses.
 
-第一页的重建模块只清空当前投影缓存，不删除逻辑事件序列。
+“两个核心机制”标签的重建模块只清空当前投影缓存，不删除逻辑事件序列。
 The reconstruction module clears only the current projection cache and does not delete the logical event sequence.
 
 程序按序号重放事件，重新计算状态值和哈希链；重建结果与当前流一致时才显示匹配。
@@ -105,6 +109,18 @@ The hash chain binds the sequence number, event name, state value, and previous 
 
 哈希链不是不可交换算子，也不是量子不可克隆定理的数学证明。
 The hash chain is neither a non-commutative operator nor a mathematical proof of the quantum no-cloning theorem.
+
+“上帝海洋”标签用二维场表示滤波前的涨落。左侧画布叠加缓慢波形、快速随机扰动和少量预设低频极点；右侧画布先做空间邻域平均，再做时间低通，用来显示快速扰动被压低后留下的结构。
+
+The “God’s Ocean” tab uses a two-dimensional field to represent fluctuations before filtering. The left canvas combines slow waves, fast random perturbations, and a few preset low-frequency poles; the right canvas applies spatial neighborhood averaging followed by temporal low-pass filtering to show structures remaining after fast perturbations are suppressed.
+
+涨落强度和时间低通系数都只是演示参数。金色区域来自程序预设并持续平滑的极点，不是从量子真空、脑电信号或真实传感器计算出的物理量。
+
+The fluctuation strength and temporal low-pass coefficient are demonstration parameters only. Gold regions come from preset and continuously smoothed poles, not from quantum vacuum, EEG, or real sensor calculations.
+
+这个标签和“感知滤波”标签使用相似的低通思想，但一个是二维空间场，一个是一维时间信号；两者的参数、方差和相关系数不能互相代入。
+
+This tab and the “Perceptual Filtering” tab use a similar low-pass idea, but one is a two-dimensional spatial field and the other is a one-dimensional temporal signal; their parameters, variances, and correlations cannot be substituted for one another.
 
 滤波模块对应第二篇文章中的观测过滤比喻，用一阶低通滤波分离慢趋势和快速波动。
 The filter module corresponds to the observational-filtering analogy in the second article and uses a first-order low-pass filter to separate a slow trend from fast fluctuations.
@@ -180,15 +196,6 @@ These results are calculated from a deterministic synthetic sequence and can onl
 
 PLV 和自相关不是意识耦合常数 C、时间纠缠熵 S_E(t)、灵魂信息质量 M_soul 或拓扑相变判据。
 PLV and autocorrelation are not the consciousness coupling constant C, temporal entanglement entropy S_E(t), soul information mass M_soul, or a topological-transition criterion.
-
-“普通人的意识也来自同一海洋”在本演示中只是本体论前提，不是由采集包、图指标或事件链算出的结论。
-“The consciousness of ordinary people also comes from the same ocean” is an ontological premise in this demonstration, not a conclusion computed from packets, graph metrics, or event chains.
-
-网页用相同颜色的多个漩涡和点击说明展示这一限制；控制台用编号选择和相同文案展示，不提供他人意识检测。
-The web page presents this limit with equally colored vortices and clickable notes; the console presents it with numbered selection and the same wording, without detecting other minds.
-
-“当前视角”只表示用户当前选中的漩涡或编号，不表示程序算出了唯一主角、特殊种子或本体来源等级。
-“Current perspective” only means the vortex or number currently selected by the user; it does not mean that the program computed a unique protagonist, special seed, or hierarchy of ontological origin.
 
 衰减函数在质量为零时使用 1/r，在质量大于零时使用 exp(-mr)/r。
 The attenuation function uses 1/r at zero mass and exp(-mr)/r at positive mass.
