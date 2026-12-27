@@ -118,13 +118,6 @@
   .packet-table th, .packet-table td { padding: 7px 6px; border-bottom: 1px solid rgba(148,163,184,.18); text-align: right; white-space: nowrap; }
   .packet-table th:first-child, .packet-table td:first-child { text-align: left; }
   .packet-wrap { overflow-x: auto; }
-  .ocean-svg .flow-line { fill: none; stroke: #334166; stroke-width: 2; opacity: .7; }
-  .ocean-svg .vortex { cursor: pointer; }
-  .ocean-svg .vortex-ring,
-  .ocean-svg .vortex-spiral { fill: none; stroke: var(--cyan); stroke-width: 2.4; stroke-linecap: round; }
-  .ocean-svg .vortex-core { fill: rgba(103,232,249,.22); stroke: var(--cyan); stroke-width: 1.5; }
-  .ocean-svg .vortex-label { fill: var(--muted); font-size: 13px; text-anchor: middle; }
-  .ocean-svg .vortex:focus-visible { outline: 2px solid var(--cyan); outline-offset: 8px; border-radius: 50%; }
 </style>
 </head>
 <body>
@@ -132,20 +125,71 @@
   <h1>意识数据流示意演示模型 v0.5</h1>
   <p>对应四篇文章：不可复制定理、观察窗口、微针映射系统、阿贝尔群与耦合层级。</p>
   <p>这是可交互的经典信息结构模型，不是量子模拟、硬件实测或意识存在性的证明。</p>
-  <div class="warning">v0.5 在网页和控制台程序中同步增加“同源漩涡”概念示意：它展示本体论假设和他心问题，不计算他人意识。v0.4 的模拟采集包检查器仍使用自拟字段；HID 字节协议、真实微针数据、弱值、纠缠熵和意识耦合常数仍未实现。</div>
+  <div class="warning">模拟采集包检查器使用自拟字段；HID 字节协议、真实微针数据、弱值、纠缠熵和意识耦合常数仍未实现。</div>
 </header>
 
 <nav>
-  <button class="active" data-view="core">1 两个核心机制</button>
-  <button data-view="order">2 顺序与哈希</button>
-  <button data-view="filter">3 感知滤波</button>
-  <button data-view="memory">4 索引与记录</button>
-  <button data-view="topology">5 采集包与拓扑</button>
-  <button data-view="boundary">6 边界</button>
+  <button class="active" data-view="ocean">1 上帝海洋</button>
+  <button data-view="core">2 两个核心机制</button>
+  <button data-view="order">3 顺序与哈希</button>
+  <button data-view="filter">4 感知滤波</button>
+  <button data-view="memory">5 索引与记录</button>
+  <button data-view="topology">6 采集包与拓扑</button>
+  <button data-view="boundary">7 边界</button>
 </nav>
 
 <main>
-  <section id="core" class="view active">
+  <section id="ocean" class="view active">
+    <div class="grid">
+      <div class="card">
+        <h2>滤波之前：上帝海洋</h2>
+        <p class="desc">这里把“盲目、混沌的真空数据流”做成一片持续涨落的二维场。它还没有被观测器筛选，快速噪声和缓慢结构混在一起。</p>
+        <canvas id="oceanRaw" width="320" height="180" style="border-radius:12px;background:#080c18;"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#7dd3fc"></i>亮部：当前涨落较强</span>
+          <span><i class="dot" style="background:#1e3a8a"></i>暗部：涨落较弱</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>低通观测后留下的结构</h2>
+        <p class="desc">同一时刻的海洋先做空间邻域平均，再做时间低通。快速随机涨落被压低，缓慢移动的低频极点保留下来；它们是文章里“特殊性／负熵极点”的演示替身。</p>
+        <canvas id="oceanSeen" width="320" height="180" style="border-radius:12px;background:#080c18;"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#67e8f9"></i>低频流场</span>
+          <span><i class="dot" style="background:#fbbf24"></i>预设缓慢极点</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h2>涨落强度、观测系数和边界</h2>
+      <div class="grid">
+        <div>
+          <label>海洋涨落强度 = <b id="oceanAmpValue">0.85</b></label>
+          <input id="oceanAmpSlider" type="range" min="0.10" max="1.60" step="0.05" value="0.85">
+          <label style="display:block;margin-top:14px;">时间低通系数 α = <b id="oceanAlphaValue">0.12</b>（越小越平滑）</label>
+          <input id="oceanAlphaSlider" type="range" min="0.02" max="0.50" step="0.01" value="0.12">
+          <div class="actions">
+            <button class="action" id="oceanPauseBtn">暂停涨落</button>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><div class="num" id="oceanRawVar">—</div><div class="label">原始场方差</div></div>
+            <div class="stat"><div class="num" id="oceanSeenVar">—</div><div class="label">低通后方差</div></div>
+          </div>
+        </div>
+        <div>
+          <h3>这页和后面标签的关系</h3>
+          <ul class="tight">
+            <li>本页对应第 02 篇里滤波之前的“上帝海洋”：无方向的概率数据流，不是某个意识主体。</li>
+            <li>第 4 个标签“感知滤波”是同一比喻在一维时间信号上的算法对照；本页是二维场版本，两者参数不共用。</li>
+            <li>保留下来的极点是程序预设的缓慢高斯结构，用来演示“约束／低频特殊性先于观测呈现”，不是从真空量子场计算出的物理量。</li>
+          </ul>
+          <div class="note">这是经典噪声与平滑算法的可视化，不模拟量子真空、概率波坍缩或意识生成；不能据此声称程序里产生了意识。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="core" class="view">
     <div class="grid">
       <div class="card">
         <h2>耦合强度、质量和力程</h2>
@@ -383,45 +427,10 @@
         </div>
       </div>
     </div>
-
-    <div class="card" style="margin-top:18px;">
-      <h2>同源漩涡只是概念示意</h2>
-      <svg class="ocean-svg" viewBox="0 0 900 250" role="img" aria-label="同一片流场中的四个相同漩涡">
-        <path class="flow-line" d="M-20,55 C130,15 250,90 410,52 S720,18 930,58"></path>
-        <path class="flow-line" d="M-20,125 C150,85 280,160 450,122 S730,88 930,128"></path>
-        <path class="flow-line" d="M-20,195 C140,160 270,225 430,192 S720,158 930,198"></path>
-        <g class="vortex" data-index="1" tabindex="0" role="button" aria-label="选择漩涡 1" transform="translate(130 125)">
-          <circle class="vortex-ring" r="35"></circle>
-          <path class="vortex-spiral" d="M2,-2 C12,-10 25,-2 24,11 C23,27 3,33 -11,22 C-27,9 -17,-16 6,-19 C31,-22 44,8 29,26"></path>
-          <circle class="vortex-core" r="3.5"></circle>
-          <text class="vortex-label" y="58">漩涡 1</text>
-        </g>
-        <g class="vortex" data-index="2" tabindex="0" role="button" aria-label="选择漩涡 2" transform="translate(340 125)">
-          <circle class="vortex-ring" r="35"></circle>
-          <path class="vortex-spiral" d="M2,-2 C12,-10 25,-2 24,11 C23,27 3,33 -11,22 C-27,9 -17,-16 6,-19 C31,-22 44,8 29,26"></path>
-          <circle class="vortex-core" r="3.5"></circle>
-          <text class="vortex-label" y="58">漩涡 2</text>
-        </g>
-        <g class="vortex" data-index="3" tabindex="0" role="button" aria-label="选择漩涡 3" transform="translate(560 125)">
-          <circle class="vortex-ring" r="35"></circle>
-          <path class="vortex-spiral" d="M2,-2 C12,-10 25,-2 24,11 C23,27 3,33 -11,22 C-27,9 -17,-16 6,-19 C31,-22 44,8 29,26"></path>
-          <circle class="vortex-core" r="3.5"></circle>
-          <text class="vortex-label" y="58">漩涡 3</text>
-        </g>
-        <g class="vortex" data-index="4" tabindex="0" role="button" aria-label="选择漩涡 4" transform="translate(770 125)">
-          <circle class="vortex-ring" r="35"></circle>
-          <path class="vortex-spiral" d="M2,-2 C12,-10 25,-2 24,11 C23,27 3,33 -11,22 C-27,9 -17,-16 6,-19 C31,-22 44,8 29,26"></path>
-          <circle class="vortex-core" r="3.5"></circle>
-          <text class="vortex-label" y="58">漩涡 4</text>
-        </g>
-      </svg>
-      <div class="note" id="vortexNote">同一片流场卷起多个结构。相同颜色表示本演示采用“普通人的意识也来自同一海洋”这一前提；它不是测量结论，也不能证明程序识别了任何意识。</div>
-      <div class="note">“当前视角”只来自你这次选择的位置，不是程序算出的唯一主角；选中漩涡和其他漩涡的差异是第一人称索引，不是来源等级。</div>
-    </div>
   </section>
 </main>
 
-<footer>单文件 HTML，无需联网；文件名 consciousness_model.html；网页版本 v0.5。consciousness_demo.exe 同为 v0.5 控制台版本，用文本编号提供同源漩涡说明。</footer>
+<footer>单文件 HTML，无需联网；文件名 consciousness_model.html。</footer>
 
 <script>
 (function () {
@@ -867,22 +876,140 @@
   };
   generatePackets();
 
-  /* ---------- 同源漩涡概念示意 ---------- */
-  var vortexNote = document.getElementById("vortexNote");
-  function showVortexView(index) {
-    vortexNote.textContent = "你选中的是漩涡 " + index + " 所代表的这一个视角。程序只能显示结构示意，不能判断它是否有第一人称意识；同源是本页采用的前提，不是测量结果。";
-  }
-  Array.prototype.forEach.call(document.querySelectorAll(".vortex"), function (vortex) {
-    vortex.addEventListener("click", function () {
-      showVortexView(vortex.getAttribute("data-index"));
+  /* ---------- 上帝海洋：二维涨落场与低通观测 ---------- */
+  (function () {
+    var rawCanvas = document.getElementById("oceanRaw");
+    var seenCanvas = document.getElementById("oceanSeen");
+    if (!rawCanvas || !seenCanvas) return;
+    var W = 160, H = 90, N = W * H;
+    rawCanvas.width = W; rawCanvas.height = H;
+    seenCanvas.width = W; seenCanvas.height = H;
+    var rctx = rawCanvas.getContext("2d");
+    var sctx = seenCanvas.getContext("2d");
+    var rimg = rctx.createImageData(W, H);
+    var simg = sctx.createImageData(W, H);
+    var raw = new Float32Array(N);
+    var blurred = new Float32Array(N);
+    var seen = new Float32Array(N);
+    var poleField = new Float32Array(N);
+    var poleSeen = new Float32Array(N);
+    var ampSlider = document.getElementById("oceanAmpSlider");
+    var alphaSlider = document.getElementById("oceanAlphaSlider");
+    var ampValue = document.getElementById("oceanAmpValue");
+    var alphaValue = document.getElementById("oceanAlphaValue");
+    var rawVarEl = document.getElementById("oceanRawVar");
+    var seenVarEl = document.getElementById("oceanSeenVar");
+    var pauseBtn = document.getElementById("oceanPauseBtn");
+    var amp = parseFloat(ampSlider.value), alpha = parseFloat(alphaSlider.value);
+    var paused = false, t = 0, last = performance.now(), frame = 0;
+    var poles = [
+      {x:.24,y:.38,r:.085,speed:.07,phase:0},
+      {x:.76,y:.34,r:.10,speed:-.06,phase:2.1},
+      {x:.52,y:.72,r:.09,speed:.08,phase:4.0}
+    ];
+    ampSlider.addEventListener("input", function () {
+      amp = parseFloat(ampSlider.value); ampValue.textContent = amp.toFixed(2);
     });
-    vortex.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        showVortexView(vortex.getAttribute("data-index"));
+    alphaSlider.addEventListener("input", function () {
+      alpha = parseFloat(alphaSlider.value); alphaValue.textContent = alpha.toFixed(2);
+    });
+    pauseBtn.addEventListener("click", function () {
+      paused = !paused;
+      pauseBtn.textContent = paused ? "继续涨落" : "暂停涨落";
+    });
+    function hash01(i, j, slot) {
+      var x = Math.sin(i * 127.1 + j * 311.7 + slot * 74.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+    function gauss(u, v, p) {
+      var dx = u - p.x, dy = (v - p.y) * H / W;
+      return Math.exp(-(dx * dx + dy * dy) / (2 * p.r * p.r));
+    }
+    function boxPass(src, dst) {
+      for (var y = 0; y < H; y++) {
+        for (var x = 0; x < W; x++) {
+          var i = y * W + x, sum = src[i], cnt = 1;
+          if (x > 0) { sum += src[i - 1]; cnt++; }
+          if (x < W - 1) { sum += src[i + 1]; cnt++; }
+          if (y > 0) { sum += src[i - W]; cnt++; }
+          if (y < H - 1) { sum += src[i + W]; cnt++; }
+          dst[i] = sum / cnt;
+        }
       }
-    });
-  });
+    }
+    function variance(arr) {
+      var m = 0, v = 0;
+      for (var i = 0; i < arr.length; i++) m += arr[i];
+      m /= arr.length;
+      for (var k = 0; k < arr.length; k++) { var d = arr[k] - m; v += d * d; }
+      return v / arr.length;
+    }
+    function paint(img, arr, coherent) {
+      var data = img.data;
+      for (var k = 0; k < N; k++) {
+        var q = Math.max(0, Math.min(1, (arr[k] + .32) / .82));
+        var o = k * 4;
+        var gold = coherent ? Math.max(0, Math.min(.85, (poleSeen[k] - .22) / .28)) : 0;
+        var cr = 8 + 30 * q, cg = 18 + 145 * q, cb = 48 + 188 * q;
+        data[o]     = cr * (1 - gold) + 251 * gold;
+        data[o + 1] = cg * (1 - gold) + 191 * gold;
+        data[o + 2] = cb * (1 - gold) + 36 * gold;
+        data[o + 3] = 255;
+      }
+    }
+    function step(dt) {
+      t += dt;
+      var slot = Math.floor(t * 10);
+      for (var k = 0; k < N; k++) poleField[k] = 0;
+      for (var y = 0; y < H; y++) {
+        for (var x = 0; x < W; x++) {
+          var i = y * W + x, u = x / W, v = y / H;
+          var wave = .13 * Math.sin(x * .11 + t * 1.7)
+                   + .11 * Math.sin(y * .13 - t * 1.3)
+                   + .07 * Math.sin((x + y) * .07 + t * .9);
+          var noise = amp * (hash01(x, y, slot) * 2 - 1);
+          var pole = 0;
+          for (var p = 0; p < poles.length; p++) {
+            var pp = poles[p];
+            var cx = (pp.x + .05 * Math.sin(t * pp.speed + pp.phase) + 1) % 1;
+            var cy = pp.y + .04 * Math.cos(t * pp.speed * .8 + pp.phase);
+            var g = gauss(u, v, {x:cx, y:cy, r:pp.r});
+            pole += .50 * g;
+            poleField[i] += g;
+          }
+          raw[i] = wave + noise + pole;
+        }
+      }
+      boxPass(raw, blurred);
+      boxPass(blurred, blurred);
+      for (var s = 0; s < N; s++) {
+        seen[s] += alpha * (blurred[s] - seen[s]);
+        poleSeen[s] += alpha * (poleField[s] - poleSeen[s]);
+      }
+      paint(rimg, raw, false);
+      paint(simg, seen, true);
+      rctx.putImageData(rimg, 0, 0);
+      sctx.putImageData(simg, 0, 0);
+      frame++;
+      if (frame % 20 === 0) {
+        rawVarEl.textContent = variance(raw).toFixed(3);
+        seenVarEl.textContent = variance(seen).toFixed(3);
+      }
+    }
+    function loop(now) {
+      var dt = Math.min(.05, (now - last) / 1000);
+      last = now;
+      var section = document.getElementById("ocean");
+      if (!paused && section && section.classList.contains("active")) step(dt);
+      requestAnimationFrame(loop);
+    }
+    ampValue.textContent = amp.toFixed(2);
+    alphaValue.textContent = alpha.toFixed(2);
+    for (var warm = 0; warm < 90; warm++) step(1 / 30);
+    rawVarEl.textContent = variance(raw).toFixed(3);
+    seenVarEl.textContent = variance(seen).toFixed(3);
+    requestAnimationFrame(loop);
+  })();
 
   drawCoupling();
   drawFilter();
