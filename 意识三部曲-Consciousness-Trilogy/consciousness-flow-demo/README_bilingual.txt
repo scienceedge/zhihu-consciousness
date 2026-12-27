@@ -1,5 +1,5 @@
-﻿意识数据流示意演示模型说明（网页修订版，2026-12-27）
-Consciousness Data Stream Demonstration Model README (Web Revision, 2026-12-27)
+﻿意识数据流示意演示模型说明（2026-12-27 网页与控制台修订版）
+Consciousness Data Stream Demonstration Model README (2026-12-27 Web and Console Revision)
 
 本程序依据“意识系列”四篇文章制作，只做经典信息结构的可视化示意。
 This program is a classical information-structure demonstration based on the four consciousness-series articles.
@@ -14,8 +14,8 @@ The program does not prove the physical hypotheses in the articles; it turns sev
 
 The 2026-12-27 web revision adds “God’s Ocean” as the first tab, using a two-dimensional fluctuation field and its low-pass observation to represent the raw data flow before filtering. The web tabs are God’s Ocean, Core Mechanisms, Order and Hash, Perceptual Filtering, Index and Records, Packets and Topology, and Boundaries.
 
-consciousness_demo.exe 仍是此前的 v0.5 控制台构建，尚未同步 2026-12-27 网页修订，因此没有新的二维海洋动画；要同步 exe，需要恢复或重建 C++ 源码后重新编译。
-consciousness_demo.exe remains the earlier v0.5 console build and has not yet received the 2026-12-27 web revision, so it does not include the new two-dimensional ocean animation; synchronizing it requires restoring or rebuilding the C++ source and compiling a new executable.
+2026-12-27 控制台修订版从会话记录恢复的 v0.4 计算源码重新编译，保留模拟采集包检查和滤波残差说明；控制台仍是线性文本输出，不包含网页里的二维海洋动画。
+The 2026-12-27 console revision was rebuilt from the recovered v0.4 calculation source. It retains the simulated acquisition-packet checker and filter-residual wording, but remains linear text output and does not include the web page’s two-dimensional ocean animation.
 
 v0.4 按第 03 篇结语加入最小模拟采集包检查器，并说明固定图指标不是从采集包计算出的持久同调。
 Version 0.4 added a minimal simulated acquisition-packet checker according to the closing section of the third article and clarified that the fixed graph metrics are not persistent homology computed from acquisition packets.
@@ -32,8 +32,8 @@ The file list is as follows.
 consciousness_model.html 是 2026-12-27 网页修订版单文件交互页面，双击后会用浏览器打开。
 consciousness_model.html is the 2026-12-27 revised single-file interactive web page and opens in a browser by double-clicking.
 
-consciousness_demo.exe 是此前的 v0.5 32 位 Windows 控制台演示程序，已静态链接运行库，尚未同步网页修订。
-consciousness_demo.exe is the earlier v0.5 32-bit Windows console demonstration program with statically linked runtime libraries and has not yet received the web revision.
+consciousness_demo.exe 是 2026-12-27 重新编译的 32 位 Windows 控制台演示程序，已静态链接运行库。
+consciousness_demo.exe is the 32-bit Windows console demonstration program rebuilt on 2026-12-27 with statically linked runtime libraries.
 
 本交付不包含 C++ 源文件，也不提供重新编译步骤。
 This delivery does not include the C++ source file or rebuild instructions.
@@ -44,11 +44,11 @@ README_bilingual.txt is this bilingual Chinese-English README.
 如果系统询问打开方式，请直接运行 exe，或用浏览器打开 HTML 页面。
 If Windows asks how to open a file, run the exe directly or open the HTML page in a browser.
 
-exe 运行到“按回车键关闭窗口”时，在本机测得专用内存约 2.04 MB、工作集约 7.87 MB、7 个线程和 108 个句柄。
-When the exe was waiting at “press Enter to close” on this computer, it used about 2.04 MB of private memory, 7.87 MB of working set, 7 threads, and 108 handles.
+exe 运行到“按回车键关闭窗口”时，在本机测得专用内存约 1.95 MB、工作集约 7.80 MB、6 个线程和 116 个句柄。
+When the exe was waiting at “press Enter to close” on this computer, it used about 1.95 MB of private memory, 7.80 MB of working set, 6 threads, and 116 handles.
 
-exe 文件大小为 1,103,872 字节，约 1.05 MiB。
-The exe file size is 1,103,872 bytes, approximately 1.05 MiB.
+exe 文件大小为 1,103,360 字节，约 1.05 MiB。
+The exe file size is 1,103,360 bytes, approximately 1.05 MiB.
 
 网页修订版包含四个画布和一个内联 SVG，没有外部网络资源；JavaScript 堆和 DOM 节点数会随浏览器与动画状态变化，不沿用旧版测量值。
 The revised web page contains four canvases and one inline SVG, with no external network resources. JavaScript heap and DOM-node counts vary with the browser and animation state, so older measurements are not reused.
