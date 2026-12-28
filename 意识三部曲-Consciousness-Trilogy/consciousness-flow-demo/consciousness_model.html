@@ -448,6 +448,11 @@
   }
   function hex64(h) { return h.toString(16).padStart(16, "0"); }
   function fmt(n, digits) { return Number(n).toFixed(digits == null ? 3 : digits); }
+  function boundedNumber(value, min, max, fallback) {
+    var n = Number(value);
+    if (!Number.isFinite(n)) n = fallback;
+    return Math.max(min, Math.min(max, n));
+  }
 
   var tabs = document.querySelectorAll("nav button");
   function showView(name) {
@@ -499,7 +504,9 @@
     if (!canvas) return;
     var ctx = canvas.getContext("2d");
     var w = canvas.width, h = canvas.height, pad = {l:48,r:18,t:20,b:38};
-    var y = parseFloat(document.getElementById("ySlider").value);
+    var ySlider = document.getElementById("ySlider");
+    var y = boundedNumber(parseFloat(ySlider.value), 0, 2, 0.5);
+    ySlider.value = y;
     var m = massFromY(y);
     var lambda = rangeFromMass(m);
 
@@ -705,13 +712,18 @@
       vy += (out[k]-mo)*(out[k]-mo);
       vs += (slow[k]-ms)*(slow[k]-ms);
     }
-    filterState.vr = vr/n; filterState.vo = vo/n; filterState.corr = cov/Math.sqrt(vy*vs);
+    filterState.vr = vr/n; filterState.vo = vo/n;
+    var corrDenom = Math.sqrt(vy*vs);
+    filterState.corr = corrDenom > 1e-12 ? cov/corrDenom : 0;
     return filterState;
   }
   window.drawFilter = function () {
     var canvas = document.getElementById("filterCanvas");
     if (!canvas) return;
-    var ctx = canvas.getContext("2d"), alpha = parseFloat(document.getElementById("alphaSlider").value);
+    var ctx = canvas.getContext("2d");
+    var alphaSlider = document.getElementById("alphaSlider");
+    var alpha = boundedNumber(parseFloat(alphaSlider.value), 0.03, 0.60, 0.18);
+    alphaSlider.value = alpha;
     var d = updateFilter(alpha), w = canvas.width, h = canvas.height, pad = {l:38,r:16,t:18,b:28};
     var all = d.raw.concat(d.slow).concat(d.out);
     var min = Math.min.apply(null, all), max = Math.max.apply(null, all), span = max-min || 1;
@@ -737,7 +749,7 @@
   document.getElementById("alphaSlider").addEventListener("input", drawFilter);
 
   /* ---------- 索引和观测记录 ---------- */
-  var memory = {seq:3, energy:0.9, root:chainRoot(["看见","理解","归档到识海"])};
+  var memory = {seq:3, energy:0.85, root:chainRoot(["看见","理解","归档到识海"])};
   var archive = [
     "01 意识数据流之意识的不可复制绝对定理",
     "02 我即看见世界的一扇窗口",
@@ -788,7 +800,9 @@
   window.drawGraph = function () {
     var svg = document.getElementById("graphSvg");
     if (!svg) return;
-    var threshold = parseFloat(document.getElementById("thresholdSlider").value);
+    var thresholdSlider = document.getElementById("thresholdSlider");
+    var threshold = boundedNumber(parseFloat(thresholdSlider.value), 0.4, 3.0, 2.3);
+    thresholdSlider.value = threshold;
     var used = edges.filter(function(e){return e.d <= threshold;});
     var ds = dsu(nodes.length);
     used.forEach(function(e){ ds.union(e.u,e.v); });
@@ -900,7 +914,10 @@
     var rawVarEl = document.getElementById("oceanRawVar");
     var seenVarEl = document.getElementById("oceanSeenVar");
     var pauseBtn = document.getElementById("oceanPauseBtn");
-    var amp = parseFloat(ampSlider.value), alpha = parseFloat(alphaSlider.value);
+    var amp = boundedNumber(parseFloat(ampSlider.value), 0.10, 1.60, 0.85);
+    var alpha = boundedNumber(parseFloat(alphaSlider.value), 0.02, 0.50, 0.12);
+    ampSlider.value = amp;
+    alphaSlider.value = alpha;
     var paused = false, t = 0, last = performance.now(), frame = 0;
     var poles = [
       {x:.24,y:.38,r:.085,speed:.07,phase:0},
@@ -908,10 +925,14 @@
       {x:.52,y:.72,r:.09,speed:.08,phase:4.0}
     ];
     ampSlider.addEventListener("input", function () {
-      amp = parseFloat(ampSlider.value); ampValue.textContent = amp.toFixed(2);
+      amp = boundedNumber(parseFloat(ampSlider.value), 0.10, 1.60, 0.85);
+      ampSlider.value = amp;
+      ampValue.textContent = amp.toFixed(2);
     });
     alphaSlider.addEventListener("input", function () {
-      alpha = parseFloat(alphaSlider.value); alphaValue.textContent = alpha.toFixed(2);
+      alpha = boundedNumber(parseFloat(alphaSlider.value), 0.02, 0.50, 0.12);
+      alphaSlider.value = alpha;
+      alphaValue.textContent = alpha.toFixed(2);
     });
     pauseBtn.addEventListener("click", function () {
       paused = !paused;
