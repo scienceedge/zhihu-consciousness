@@ -224,6 +224,6 @@ https://zhuanlan.zhihu.com/p/2116308287436203265
 03 A Topological-Manifold Analysis and Mapping System for Micro-Tremors Based on a Microneedle Array and Collapse-Free Quantum Bypass
 https://zhuanlan.zhihu.com/p/2116663900078981965
 
-05 阿贝尔群的单一性及其在我微观意识量子模型的成立性分析与时空模型的分散问题全解
-05 On the Singularity of Abelian Groups, Their Applicability to the Microscopic Consciousness Quantum Model, and the Dispersion Problem in the Spacetime Model
+05 阿贝尔群的单一性及其在我微观意识量子模型的成立性分析与时空模型的发散问题全解
+05 On the Singularity of Abelian Groups, Their Applicability to the Microscopic Consciousness Quantum Model, and the Divergence Problem in the Spacetime Model
 https://zhuanlan.zhihu.com/p/2119174090154042555
