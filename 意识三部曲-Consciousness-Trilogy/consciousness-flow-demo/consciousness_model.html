@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>意识数据流示意模型 v0.5</title>
+<title>意识数据流示意模型 v0.7</title>
 <style>
   :root {
     --bg: #0b1020;
@@ -118,12 +118,14 @@
   .packet-table th, .packet-table td { padding: 7px 6px; border-bottom: 1px solid rgba(148,163,184,.18); text-align: right; white-space: nowrap; }
   .packet-table th:first-child, .packet-table td:first-child { text-align: left; }
   .packet-wrap { overflow-x: auto; }
+  .div-tab.active { outline: 2px solid #fbbf24; background: rgba(251,191,36,.16); }
+  #cutSvg { width: 100%; height: auto; }
 </style>
 </head>
 <body>
 <header>
-  <h1>意识数据流示意演示模型 v0.5</h1>
-  <p>对应四篇文章：不可复制定理、观察窗口、微针映射系统、阿贝尔群与耦合层级。</p>
+  <h1>意识数据流示意演示模型 v0.7</h1>
+  <p>对应四篇文章：不可复制定理、观察窗口、微针映射系统、阿贝尔群单一性与时空模型发散问题。</p>
   <p>这是可交互的经典信息结构模型，不是量子模拟、硬件实测或意识存在性的证明。</p>
   <div class="warning">模拟采集包检查器使用自拟字段；HID 字节协议、真实微针数据、弱值、纠缠熵和意识耦合常数仍未实现。</div>
 </header>
@@ -135,7 +137,8 @@
   <button data-view="filter">4 感知滤波</button>
   <button data-view="memory">5 索引与记录</button>
   <button data-view="topology">6 采集包与拓扑</button>
-  <button data-view="boundary">7 边界</button>
+  <button data-view="divergence">7 发散问题</button>
+  <button data-view="boundary">8 边界</button>
 </nav>
 
 <main>
@@ -207,7 +210,7 @@
           <span><i class="dot" style="background:#fbbf24"></i>当前 y：exp(-mr)/r</span>
         </div>
         <p class="muted" id="couplingExplain"></p>
-        <div class="formula">逻辑先后：y=0 的无质量基底 φ∝1/r → y≠0 后出现 exp(-mr)/r 衰减项</div>
+        <div class="formula">逻辑先后：流先于汤川耦合；长程端类比于 m=0 解 φ∝1/r（不衰减），y≠0 后出现 exp(-mr)/r 衰减项</div>
         <div class="timeline">
           <span class="chip level-chip" data-level="base">y=0 长程基底</span>
           <span class="chip level-chip" data-level="weak">弱耦合界面</span>
@@ -215,6 +218,7 @@
           <span class="chip level-chip" data-level="strong">强耦合局部绑定</span>
         </div>
         <div class="note">原文写了“逐级锁定的耦合递推”，但没有给出 yₙ 的递推公式或数值阈值。这里的档位只对应原文“长程基底—弱耦合投影—强耦合即时绑定”的定性叙述，不伪造离散方程、粒子质量或实验判据。</div>
+        <div class="note">按第 05 篇 2026-12-30 修订：意识本体是无衰减的真空数据信息流，不与希格斯场耦合；φ∝1/r 是借用波动方程 m=0 端对“不衰减”的数学类比，类比不是等同，本体是流不是波。</div>
       </div>
 
       <div class="card">
@@ -308,8 +312,8 @@
     <div class="grid">
       <div class="card">
         <h2>关键词索引不是回忆机制本身</h2>
-        <p class="desc">输入“窗口”“阿贝尔”“微针”等关键词，观察检索前后的事件链哈希。</p>
-        <input id="cueInput" type="text" placeholder="输入线索，例如：窗口" value="无关噪声">
+        <p class="desc">输入“窗口”“阿贝尔”“微针”“发散”等文章标题关键词，过滤对应文章条目并观察检索前后的事件链哈希；这里是预置标题索引，不是文章全文检索。</p>
+        <input id="cueInput" type="text" placeholder="输入线索，例如：发散" value="无关噪声">
         <div class="actions">
           <button class="action" onclick="searchMemory()">检索索引</button>
           <button class="action gold" onclick="addObservation()">追加观测记录</button>
@@ -395,6 +399,74 @@
     </div>
   </section>
 
+  <section id="divergence" class="view">
+    <div class="card">
+      <h2>“4D 时空模型”先拆成三个对象</h2>
+      <p class="desc">第 05 篇第十二节说，科普语境里的“4D”混着三个不同的东西，不拆开就没法谈发散是谁的。发散主要发生在块宇宙，其次发生在 4D 快照被误读成块宇宙的时候；流形上的场论基本幸免。本文说的“4D”是第三种。</p>
+      <div class="grid">
+        <div class="note"><b>块宇宙</b><br>把全部时空当成现成整块。短距离、长距离、递归自指和度量四类发散都出现在这里，其中观察者自我指涉的递归发散是块宇宙独有的病。</div>
+        <div class="note"><b>流形上的场论</b><br>短距离发散靠重整化群压进“裸参数”，让测到的质量和电荷保持有限；技术上成功，但模型在任意小尺度上是“哑”的，对短于某个长度的结构只能输出无穷。</div>
+        <div class="note"><b>4D 快照（本文）</b><br>不是整块宇宙，是某一层耦合力程 ħ/(mc) 覆盖、被全局纠缠锁定的局域关联切片，有内建分辨下限和有限范围。它不在原文那份发散清单上。</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <h2>四类发散从哪来，快照在哪一端接住</h2>
+      <div class="actions" id="divTabs">
+        <button type="button" class="action div-tab active" data-div="uv">短距离端 UV</button>
+        <button type="button" class="action div-tab" data-div="ir">长距离端 IR</button>
+        <button type="button" class="action div-tab" data-div="rec">递归自指</button>
+        <button type="button" class="action div-tab" data-div="metric">度量漂移</button>
+      </div>
+      <div class="grid" style="margin-top:12px;">
+        <div>
+          <h3 class="bad">模型为什么发散</h3>
+          <p class="desc" id="divCause"></p>
+        </div>
+        <div>
+          <h3 class="ok">快照与分层耦合的边界</h3>
+          <p class="desc" id="divAnswer"></p>
+        </div>
+      </div>
+      <div class="formula" id="divKey"></div>
+      <div class="note" id="divNote"></div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <h2>逐层截断的适用域（定性示意，没有数值刻度）</h2>
+      <svg id="cutSvg" viewBox="0 0 1040 250" role="img" aria-label="相干长度与耦合力程逐层截断示意图">
+        <line x1="60" y1="190" x2="1000" y2="190" stroke="#64748b" stroke-width="2"></line>
+        <polygon points="1000,190 988,184 988,196" fill="#64748b"></polygon>
+        <text x="60" y="222" fill="#94a3b8" font-size="15">距离短 / 波数高（UV）</text>
+        <text x="1000" y="222" text-anchor="end" fill="#94a3b8" font-size="15">距离长 / 波数低（IR）</text>
+
+        <rect x="60" y="72" width="240" height="100" rx="10" fill="rgba(248,113,113,.10)" stroke="rgba(248,113,113,.45)"></rect>
+        <text x="180" y="100" text-anchor="middle" fill="#fca5a5" font-size="17" font-weight="700">短距离端：声明不归它管</text>
+        <text x="180" y="126" text-anchor="middle" fill="#cbd5e1" font-size="14">低于相干长度的结构</text>
+        <text x="180" y="148" text-anchor="middle" fill="#cbd5e1" font-size="14">不参与快照构建</text>
+        <text x="180" y="168" text-anchor="middle" fill="#94a3b8" font-size="13">拓扑量定义在相干长度之上</text>
+
+        <rect x="312" y="72" width="430" height="100" rx="10" fill="rgba(251,191,36,.10)" stroke="rgba(251,191,36,.50)"></rect>
+        <text x="527" y="100" text-anchor="middle" fill="#fcd34d" font-size="17" font-weight="700">本层 4D 快照关联区</text>
+        <text x="527" y="126" text-anchor="middle" fill="#cbd5e1" font-size="14">相干长度以上、力程 ħ/(mc) 以内</text>
+        <text x="527" y="148" text-anchor="middle" fill="#cbd5e1" font-size="14">全局纠缠锁定的局域关联切片</text>
+        <text x="527" y="168" text-anchor="middle" fill="#94a3b8" font-size="13">贝蒂数 · 持久同调 · 参与率</text>
+
+        <rect x="754" y="72" width="246" height="100" rx="10" fill="rgba(103,232,249,.08)" stroke="rgba(103,232,249,.40)"></rect>
+        <text x="877" y="100" text-anchor="middle" fill="#67e8f9" font-size="17" font-weight="700">长距离端：力程处收敛</text>
+        <text x="877" y="126" text-anchor="middle" fill="#cbd5e1" font-size="14">超出本层力程 ħ/(mc)</text>
+        <text x="877" y="148" text-anchor="middle" fill="#cbd5e1" font-size="14">关联衰减到不可分辨</text>
+        <text x="877" y="168" text-anchor="middle" fill="#94a3b8" font-size="13">不是消失，是退出当前快照</text>
+
+        <line x1="306" y1="60" x2="306" y2="196" stroke="#fbbf24" stroke-dasharray="5 5" opacity=".7"></line>
+        <text x="306" y="50" text-anchor="middle" fill="#fcd34d" font-size="13">相干长度：内部分辨下限</text>
+        <line x1="748" y1="60" x2="748" y2="196" stroke="#67e8f9" stroke-dasharray="5 5" opacity=".7"></line>
+        <text x="748" y="50" text-anchor="middle" fill="#67e8f9" font-size="13">力程 ħ/(mc)：外部截断</text>
+      </svg>
+      <div class="note">这是按第十二节“逐层截断”画的定性条带，没有数值刻度，也不表示相干长度与力程的固定比例；不同耦合层对应不同尺度，可以回到第 2 页拖动耦合强度观察归一化力程。原文的概括是：守恒的是拓扑，丢失的是度量；度量尺度由耦合层力程给定，而不是让模型自由漂移。</div>
+    </div>
+  </section>
+
   <section id="boundary" class="view">
     <div class="card">
       <h2>这个模型能展示和不能证明的内容</h2>
@@ -409,6 +481,7 @@
             <li>文本索引读取和观测记录写入可以分开建模。</li>
             <li>连通分量、图圈秩和参与率可以作为后续数据分析程序的接口原型。</li>
             <li>模拟采集包可以演示字段完整性、位移 RMS、平均阻抗、PLV 和 lag-1 自相关这些基础检查。</li>
+            <li>按第 05 篇第十二节区分块宇宙、流形场论和 4D 快照，并列出来自短距离、长距离、递归自指和度量漂移的四类发散，以及分层力程怎样逐层截断。</li>
           </ul>
         </div>
         <div>
@@ -416,6 +489,8 @@
           <ul class="tight">
             <li>不能证明量子不可克隆、脑内量子相干、真空耦合或文章中的意识模型。</li>
             <li>不能把定性耦合层级冒充成已经给出递推公式、粒子质量或实验阈值的定量模型。</li>
+            <li>第 05 篇第十二节已在“7 发散问题”页按原文整理成四类对照和定性适用域条带；它不是重整化、圈图耦合跑动或玻尔兹曼大脑概率的定量计算，尺度条带没有数值刻度。</li>
+            <li>“唯一的窗”“绝对视角”是文章给出的公理侧设定，不能把页面上的结构整理说成对它的数学证明；条带里的相干长度和力程也不是实验测得值。</li>
             <li>不能把事件链可重放冒充成“意识本体守恒”的物理证明。</li>
             <li>不能把逻辑事件序号冒充物理时间，也不能把归一化滑块当成实验拟合参数。</li>
             <li>不能把关键词检索等同于神经回忆，不能把追加日志等同于量子测量。</li>
@@ -754,7 +829,7 @@
     "01 意识数据流之意识的不可复制绝对定理",
     "02 我即看见世界的一扇窗口",
     "03 微针阵列与无坍缩量子旁路映射系统",
-    "05 阿贝尔群与耦合层级"
+    "05 阿贝尔群的单一性及其在我微观意识量子模型的成立性分析与时空模型的发散问题全解"
   ];
   function renderMemoryEvents(last) {
     document.getElementById("memoryEvents").innerHTML =
@@ -768,7 +843,7 @@
     var after = memory.root;
     document.getElementById("memoryHits").innerHTML = hits.length
       ? hits.map(function(x){return "• " + x;}).join("<br>")
-      : '<span class="gold-text">没有命中。可以换“窗口”“阿贝尔”“微针”等线索。检索不会改变事件哈希。</span>';
+      : '<span class="gold-text">没有命中。可以换“窗口”“阿贝尔”“微针”“发散”“汤川”等标题线索。本框只检索预置文章标题，不检索正文；检索不会改变事件哈希。</span>';
     document.getElementById("memoryBefore").textContent = "before = " + hex64(before);
     document.getElementById("memoryAfter").textContent = "after  = " + hex64(after);
   };
@@ -781,6 +856,48 @@
     renderMemoryEvents("观测记录 #" + memory.seq);
   };
   searchMemory();
+
+  /* ---------- 发散问题四类对照（第 05 篇第十二节） ---------- */
+  var divData = {
+    uv: {
+      cause: "相互作用被放在零维时空点上，两点间距趋于零时传播子趋于无穷；真空能对全部波数求和，最高波数没有上限。重整化群把无穷搬进裸参数，让测到的质量和电荷保持有限，但模型对所有短于某个长度的结构只能输出无穷。第六节要测的“弯”，恰恰在短距离的拓扑细节上。",
+      answer: "快照不是时空点上的场值，而是力程覆盖区内被全局纠缠锁定的关联结构，它有内建的分辨下限：低于相干长度的结构不参与快照构建。贝蒂数、持久同调和参与率都定义在相干长度之上，本来就不碰 UV 端。原文说这不是回避，是把适用域划清楚。",
+      key: "分界量是相干长度；本层覆盖范围写成力程 ħ/(mc)。",
+      note: "这里没有给出相干长度或粒子质量的数值，ħ/(mc) 是原文使用的力程形式；本页不做重整化计算。"
+    },
+    ir: {
+      cause: "无质量场在长波端的传播子是 1/k²，k 趋于零时趋于无穷。静态、低能、树图层面是良性的，库仑势无限力程但处处有限；一旦进入圈图和耦合递推，无限多长波模式参与重整化，耦合常数随能标跑动时没有天然停止点。原文强调：无质量波单独存在、或把“无衰减的流”直接当成全部自由度时并不发散；把它放进对所有尺度开放的模型，发散才从长波端漫上来。",
+      answer: "快照不是波本身，而是某一层耦合显出的关联切片。每一层耦合的力程有限，快照的关联积分在 ħ/(mc) 处自然收敛。IR 发散属于“把无质量波直接当成全部自由度”的模型，不属于“波分层耦合、每层都有截断”的模型。",
+      key: "第五节“力程由耦合定死”挡住了一半：每一层有有限力程 ħ/(mc)。",
+      note: "本页不模拟圈图、耦合常数跑动或重整化群方程；φ∝1/r 与 exp(-mr)/r 的交互曲线在第 2 页。"
+    },
+    rec: {
+      cause: "这是块宇宙独有的病。把意识当成模型里的一个原住民，模型就必须描述“模型所在的观察位置”：观察者在模型里对模型本身建模，每一层都要引用上一层的完整描述，而完整描述比它所在的层更大，链条没有不动点。玻尔兹曼大脑是极端形态：在无限体积加遍历假设下，一个带记忆的观察者比一整块低熵宇宙更容易靠涨落出现；解释不了为什么没有这种自我指涉的疯子，模型就在递归端发散。",
+      answer: "本模型的观察位置既不在模型之外，也不是模型内部的一个内嵌建模，它是“那扇唯一的窗”、三位一体的绝对视角，是模型成立的条件本身。自我指涉的链条在第一环就落在公理侧，不再需要“更完整的描述”。原文的说法是：全局纠缠河流有确定的拓扑约束和负熵极点，涨落不能只凭体积够大堆出带记忆的疯子——疯子缺的不是涨落，是河床。",
+      key: "切断方式：观察位置作为公理侧条件，而不是模型内继续递归的对象。",
+      note: "“唯一的窗”“绝对视角”是文章的哲学公理设定，不是程序或数学证明；本页只整理这一论证结构，不计算玻尔兹曼大脑出现概率。"
+    },
+    metric: {
+      cause: "如果模型只守恒拓扑不变量，度量细节就在形变下自由漂移：对“这段关联有多长”“这个弯的曲率是多少”没有预言能力，所有度量量都是自由的。自由到极点，度量积分没有上限。原文说这不是数值毛病，是模型根本没有给出可积分的对象。",
+      answer: "快照的度量由所在耦合层的力程给定，不由模型自由浮动。每一层的力程 ħ/(mc) 就是那一层的度量截断；发散被逐层截断，而不是一次性重整化掉。于是度量端的问题在本模型里是一个参数，即耦合层和它的力程，而不是一个无法收敛的病态。",
+      key: "度量尺度来源：耦合强度决定质量 m，再由 m 得到力程 ħ/(mc)；第 2 页用 m=yv/√2 做归一化演示。",
+      note: "第 2 页滑块是无量纲演示，不代入 ħ、c、fm 或真实粒子质量，也不是实验拟合参数。"
+    }
+  };
+  window.showDivergence = function (key) {
+    var d = divData[key] || divData.uv;
+    document.getElementById("divCause").textContent = d.cause;
+    document.getElementById("divAnswer").textContent = d.answer;
+    document.getElementById("divKey").textContent = d.key;
+    document.getElementById("divNote").textContent = d.note;
+    document.querySelectorAll(".div-tab").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.div === key);
+    });
+  };
+  document.querySelectorAll(".div-tab").forEach(function (b) {
+    b.addEventListener("click", function () { window.showDivergence(b.dataset.div); });
+  });
+  window.showDivergence("uv");
 
   /* ---------- 图代理 ---------- */
   var nodes = [

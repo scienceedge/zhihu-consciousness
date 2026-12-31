@@ -1,6 +1,10 @@
 ﻿意识数据流示意演示模型说明（2026-12-27 网页与控制台修订版）
 Consciousness Data Stream Demonstration Model README (2026-12-27 Web and Console Revision)
 
+2026-12-31 网页版先更新到 v0.6：第 05 篇改用最新完整标题，输入“发散”等标题词可以在“索引与记录”页命中；耦合页按第 05 篇 2026-12-30 修订补充“本体是无衰减的真空数据信息流、φ∝1/r 只是 m=0 端类比”的说明。同日继续更新到 v0.7：新增“7 发散问题”标签，按第十二节原文区分块宇宙、流形场论和 4D 快照，用短距离、长距离、递归自指、度量漂移四类对照和定性适用域条带呈现“逐层截断”；边界页同步注明它不是定量计算。
+
+On 2026-12-31 the web page was first updated to v0.6: the fifth entry now uses its latest full title, title keywords such as “divergence” can be found on the “Index and Records” tab, and the coupling page adds the 2026-12-30 clarification that the ontological basis is a lossless vacuum data stream and φ∝1/r is only an m=0 analogy. It was then updated to v0.7 the same day: a new “7 Divergence” tab follows section 12, distinguishing the block universe, manifold field theory, and 4D snapshot, with four comparisons (UV, IR, recursive self-reference, metric drift) and a qualitative scope bar showing layer-by-layer cutoff; the Boundaries page notes that this is not a quantitative calculation.
+
 本程序依据“意识系列”四篇文章制作，只做经典信息结构的可视化示意。
 This program is a classical information-structure demonstration based on the four consciousness-series articles.
 
@@ -10,9 +14,9 @@ It is neither a quantum-field simulation nor a measured result from a microneedl
 程序不会证明文章中的物理猜想，只会把其中几个可编程的结构做成可运行的类比。
 The program does not prove the physical hypotheses in the articles; it turns several programmable structures into runnable analogies.
 
-2026-12-27 网页修订版把“上帝海洋”加为第一个标签，用二维涨落场和低通观测结果对应滤波前的原始数据流；网页标签顺序为上帝海洋、两个核心机制、顺序与哈希、感知滤波、索引与记录、采集包与拓扑、边界。
+2026-12-27 网页修订版把“上帝海洋”加为第一个标签，用二维涨落场和低通观测结果对应滤波前的原始数据流；网页标签顺序为上帝海洋、两个核心机制、顺序与哈希、感知滤波、索引与记录、采集包与拓扑、发散问题、边界；“发散问题”是 2026-12-31 v0.7 按第 05 篇第十二节新增的。
 
-The 2026-12-27 web revision adds “God’s Ocean” as the first tab, using a two-dimensional fluctuation field and its low-pass observation to represent the raw data flow before filtering. The web tabs are God’s Ocean, Core Mechanisms, Order and Hash, Perceptual Filtering, Index and Records, Packets and Topology, and Boundaries.
+The 2026-12-27 web revision adds “God’s Ocean” as the first tab, using a two-dimensional fluctuation field and its low-pass observation to represent the raw data flow before filtering. The web tabs are God’s Ocean, Core Mechanisms, Order and Hash, Perceptual Filtering, Index and Records, Packets and Topology, Divergence, and Boundaries; Divergence was added in v0.7 on 2026-12-31 according to section 12 of the fifth article.
 
 2026-12-27 控制台修订版从会话记录恢复的 v0.4 计算源码重新编译，保留模拟采集包检查和滤波残差说明；控制台仍是线性文本输出，不包含网页里的二维海洋动画。
 The 2026-12-27 console revision was rebuilt from the recovered v0.4 calculation source. It retains the simulated acquisition-packet checker and filter-residual wording, but remains linear text output and does not include the web page’s two-dimensional ocean animation.
@@ -50,8 +54,8 @@ When the exe was waiting at “press Enter to close” on this computer, it used
 exe 文件大小为 1,103,360 字节，约 1.05 MiB。
 The exe file size is 1,103,360 bytes, approximately 1.05 MiB.
 
-网页修订版包含四个画布和一个内联 SVG，没有外部网络资源；JavaScript 堆和 DOM 节点数会随浏览器与动画状态变化，不沿用旧版测量值。
-The revised web page contains four canvases and one inline SVG, with no external network resources. JavaScript heap and DOM-node counts vary with the browser and animation state, so older measurements are not reused.
+网页修订版包含四个画布和两个内联 SVG，没有外部网络资源；JavaScript 堆和 DOM 节点数会随浏览器与动画状态变化，不沿用旧版测量值。
+The revised web page contains four canvases and two inline SVGs, with no external network resources. JavaScript heap and DOM-node counts vary with the browser and animation state, so older measurements are not reused.
 
 这些数值会随操作系统、浏览器版本和窗口状态变化，不是最低配置保证。
 These values vary with the operating system, browser version, and window state, and are not minimum-system requirements.
@@ -70,6 +74,9 @@ When y=0, m=0 and the static solution returns to φ∝1/r; the exp(-mr)/r attenu
 
 页面用这个顺序表示“波先于汤川”的逻辑先后，不表示物理时间上的先后。
 This order represents the logical priority of the wave over the Yukawa form, not a temporal sequence in physical time.
+
+按第 05 篇 2026-12-30 修订，意识本体是无衰减的真空数据信息流，不与希格斯场耦合；φ∝1/r 是借用波动方程 m=0 端对“不衰减”的数学类比，类比不是等同，本体是流不是波。
+According to the 2026-12-30 revision of the fifth article, the ontological basis of consciousness is a lossless vacuum data stream that does not couple to the Higgs field; φ∝1/r borrows the m=0 end of the wave equation as a mathematical analogy for “no attenuation.” The analogy is not an identity: the basis is a stream, not a wave.
 
 力程显示为无量纲演示量 λ = 1/m；这里没有代入 ħ、c、fm 或真实粒子质量。
 The displayed range is the dimensionless demonstration quantity λ = 1/m; ħ, c, femtometres, and real particle masses are not substituted here.
@@ -143,8 +150,14 @@ The “Golden Absolute Rate” is an author-coined concept, and the articles do 
 索引模块用关键词匹配表示文本检索，不把它等同于神经回忆或投影重建机制。
 The index module uses keyword matching for text retrieval and does not equate it with neural recall or projection reconstruction.
 
+索引范围只有内置的四条文章标题，不是文章全文；2026-12-31 起第 05 篇使用最新全名，输入“发散”“汤川”等标题词可以命中该条。
+The index covers only the four built-in article titles, not the full article text. Since 2026-12-31 the fifth entry uses its latest full title, so title keywords such as “divergence” or “Yukawa” match that entry.
+
 第 05 篇把回忆写成信息熵抓取、旧连结重新对接和吸引子重构；本程序没有实现这套动力学。
 The fifth article describes recall as information-entropy retrieval, reconnection of old links, and attractor reconstruction; this program does not implement that dynamics.
+
+第 05 篇第十二节讨论的 4D 时空发散、递归发散和“快照不在发散清单上”已在“7 发散问题”标签按原文做成四类对照和定性适用域条带；网页不做重整化、圈图耦合跑动、玻尔兹曼大脑概率或真实力程数值计算，尺度条带不设刻度，“唯一的窗”是文章的公理设定而不是程序证明。
+The section-12 arguments of the fifth article on 4D spacetime divergence, recursive divergence, and “snapshots are not on the divergence list” are organized in the “7 Divergence” tab as four comparisons and a qualitative scope bar. The page does not perform renormalization, running-coupling loop calculations, Boltzmann-brain probabilities, or real range calculations; the scale bar has no numeric ticks, and the “unique window” is an axiomatic premise of the article rather than a program proof.
 
 检索是只读操作，成功或失败都不会改变演示哈希链。
 Retrieval is read-only and does not change the demonstration hash chain, whether it succeeds or fails.
